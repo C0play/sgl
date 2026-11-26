@@ -1,0 +1,22 @@
+# yaml-language-server: $schema=https://json.schemastore.org/clang-format-21.x.json
+BasedOnStyle: LLVM
+IndentWidth: 4
+Language: Cpp
+BraceWrapping:
+  AfterClass: true
+  AfterControlStatement: Always
+  AfterEnum: true
+  AfterFunction: true
+  AfterNamespace: true
+  AfterObjCDeclaration: true
+  AfterStruct: true
+  AfterUnion: true
+  BeforeCatch: true
+  BeforeElse: true
+  IndentBraces: false
+BreakBeforeBraces: Custom
+BinPackParameters: OnePerLine
+BinPackArguments: false
+AllowAllArgumentsOnNextLine: false
+AlignAfterOpenBracket: BlockIndent
+ColumnLimit: 100
