@@ -1,12 +1,17 @@
 #include "../../libs/glad/gl.h"
 #include <GLFW/glfw3.h>
+#include <utility>
 
 #include "../exception/Window.hpp"
+#include "Context.hpp"
 #include "Window.hpp"
 
-engine::Window::Window(int width, int height, std::string title)
+namespace engine
 {
-    context = Window::make_context();
+
+Window::Window(int width, int height, std::string title)
+{
+    engine::Context::init();
 
     glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 4);
     glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 6);
@@ -29,18 +34,25 @@ engine::Window::Window(int width, int height, std::string title)
     glViewport(0, 0, width, height);
 }
 
-engine::Window::~Window()
+Window::~Window()
 {
     if (window != nullptr)
         glfwDestroyWindow(window);
 }
 
-bool engine::Window::should_close() { return glfwWindowShouldClose(window); }
-void engine::Window::swap_buffers() { glfwSwapBuffers(window); }
-void engine::Window::poll_events() { glfwPollEvents(); }
+bool Window::should_close() { return glfwWindowShouldClose(window); }
 
-std::shared_ptr<engine::glfwContext> engine::Window::make_context()
+void Window::swap_buffers() { glfwSwapBuffers(window); }
+
+void Window::poll_events() { glfwPollEvents(); }
+
+std::pair<double, double> Window::get_cursor_pos()
 {
-    auto new_ref = std::make_shared<glfwContext>();
-    return new_ref;
+    double x, y;
+    glfwGetCursorPos(window, &x, &y);
+    return std::make_pair(x, y);
 }
+
+void Window::set_viewport(int width, int height) { glViewport(0, 0, width, height); }
+
+} // namespace engine

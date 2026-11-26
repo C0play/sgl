@@ -2,23 +2,13 @@
 
 #include "../../libs/glad/gl.h"
 #include <GLFW/glfw3.h>
-#include <memory>
 #include <string>
+#include <utility>
 
-#include "../exception/Window.hpp"
+
 
 namespace engine
 {
-struct glfwContext
-{
-    glfwContext()
-    {
-        if (!glfwInit())
-            throw WindowException("Failed to initialize GLFW.");
-    }
-    ~glfwContext() { glfwTerminate(); }
-};
-
 class Window
 {
   public:
@@ -29,10 +19,11 @@ class Window
     void swap_buffers();
     void poll_events();
 
+    std::pair<double, double> get_cursor_pos();
+
+    void set_viewport(int width, int height);
+
   private:
     GLFWwindow *window = nullptr;
-    std::shared_ptr<glfwContext> context;
-
-    static std::shared_ptr<glfwContext> make_context();
 };
 } // namespace engine
