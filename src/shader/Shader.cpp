@@ -1,0 +1,83 @@
+#include "Shader.hpp"
+#include "../exception/Shader.hpp"
+
+#include <fstream>
+#include <ostream>
+#include <sstream>
+#include <string>
+#include <utility>
+#include <vector>
+
+namespace engine
+{
+
+Shader::Shader(std::string vertex, std::string fragment)
+{
+    std::pmr::vector<std::pair<GLuint, std::string &>> shaders;
+
+    vertex_id = glCreateShader(GL_VERTEX_SHADER);
+    fragment_id = glCreateShader(GL_FRAGMENT_SHADER);
+
+    shaders.push_back({vertex_id, vertex});
+    shaders.push_back({fragment_id, fragment});
+
+    for (auto &[shader_id, path] : shaders)
+    {
+        std::string source = from_file(path);
+        const char *as_array = source.c_str();
+
+        glShaderSource(shader_id, 1, &as_array, nullptr);
+
+        glCompileShader(shader_id);
+        throw_on_fail("Failed to compile " + path + ". ", shader_id);
+    }
+
+    program_id = glCreateProgram();
+    for (auto &[shader_id, _] : shaders)
+    {
+        glAttachShader(program_id, shader_id);
+    }
+    glLinkProgram(program_id);
+    throw_on_fail("Failed to link program. ", program_id);
+
+    for (auto &[shader_id, _] : shaders)
+    {
+        glDeleteShader(shader_id);
+    }
+}
+
+Shader::~Shader() { glDeleteProgram(program_id); }
+
+void Shader::use() { glUseProgram(program_id); }
+
+std::string Shader::from_file(std::string path)
+{
+    try
+    {
+        std::ifstream source(path);
+        std::stringstream buff;
+        buff << source.rdbuf();
+        return buff.str();
+    }
+    catch (std::ifstream::failure e)
+    {
+        std::string msg = "Failed to load shader source from file. ";
+        throw ShaderException(msg.append(e.what()));
+    }
+}
+
+void Shader::throw_on_fail(std::string msg, GLuint id)
+{
+    int success;
+    char info[1024];
+
+    glGetShaderiv(id, GL_COMPILE_STATUS, &success);
+
+    if (not success)
+    {
+        glGetShaderInfoLog(id, 512, NULL, info);
+        throw ShaderException(msg.append(info));
+    }
+}
+
+} // namespace engine
