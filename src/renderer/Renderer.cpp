@@ -65,6 +65,9 @@ void Renderer::draw(glm::mat4 &vp, float time)
         object.shader.use();
         glBindVertexArray(object.vao);
 
+        object.shader.setFloat(0, time);
+        object.shader.setMat4(1, vp);
+
         glDrawElementsInstanced(
             GL_TRIANGLES,
             object.mesh.get_index_data().size(),

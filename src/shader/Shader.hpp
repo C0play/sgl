@@ -1,6 +1,7 @@
 #pragma once
 
 #include "../../libs/glad/gl.h"
+#include <glm/ext/matrix_float4x4.hpp>
 #include <string>
 
 namespace engine
@@ -11,6 +12,8 @@ class Shader
     Shader(std::string vertex, std::string fragment);
     ~Shader();
 
+    void setMat4(unsigned int location, glm::mat4 &M) const;
+    void setFloat(unsigned int location, float val) const;
     // TODO: add uniform setters
 
     void use() const;

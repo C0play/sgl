@@ -2,6 +2,7 @@
 #include "../exception/Shader.hpp"
 
 #include <fstream>
+#include <glm/gtc/type_ptr.hpp>
 #include <ostream>
 #include <sstream>
 #include <string>
@@ -49,6 +50,13 @@ Shader::Shader(std::string vertex, std::string fragment)
 Shader::~Shader() { glDeleteProgram(program_id); }
 
 void Shader::use() const { glUseProgram(program_id); }
+
+void Shader::setMat4(unsigned int location, glm::mat4 &M) const
+{
+    glUniformMatrix4fv(location, 1, GL_FALSE, glm::value_ptr(M));
+}
+
+void Shader::setFloat(unsigned int location, float val) const { glUniform1f(location, val); }
 
 std::string Shader::from_file(std::string path)
 {
