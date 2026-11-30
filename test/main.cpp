@@ -1,4 +1,4 @@
-#include "window/Window.hpp"
+#include "../src/window/Window.hpp"
 
 int main()
 {
