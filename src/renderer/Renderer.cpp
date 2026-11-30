@@ -58,7 +58,7 @@ const Renderer &Renderer::add(
     return *this;
 }
 
-void Renderer::draw(glm::mat4 &vp, float time)
+void Renderer::draw(const glm::mat4 &vp, float time)
 {
     for (auto &object : objects)
     {

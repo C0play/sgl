@@ -51,7 +51,7 @@ Shader::~Shader() { glDeleteProgram(program_id); }
 
 void Shader::use() const { glUseProgram(program_id); }
 
-void Shader::setMat4(unsigned int location, glm::mat4 &M) const
+void Shader::setMat4(unsigned int location, const glm::mat4 &M) const
 {
     glUniformMatrix4fv(location, 1, GL_FALSE, glm::value_ptr(M));
 }

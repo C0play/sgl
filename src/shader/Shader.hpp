@@ -12,7 +12,7 @@ class Shader
     Shader(std::string vertex, std::string fragment);
     ~Shader();
 
-    void setMat4(unsigned int location, glm::mat4 &M) const;
+    void setMat4(unsigned int location, const glm::mat4 &M) const;
     void setFloat(unsigned int location, float val) const;
     // TODO: add uniform setters
 
