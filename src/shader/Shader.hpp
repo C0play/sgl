@@ -21,6 +21,6 @@ class Shader
     unsigned int fragment_id;
 
     std::string from_file(std::string path);
-    void throw_on_fail(std::string msg, GLuint id);
+    void throw_on_fail(std::string msg, GLuint id, bool linking);
 };
 } // namespace engine

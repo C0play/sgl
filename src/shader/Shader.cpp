@@ -29,7 +29,7 @@ Shader::Shader(std::string vertex, std::string fragment)
         glShaderSource(shader_id, 1, &as_array, nullptr);
 
         glCompileShader(shader_id);
-        throw_on_fail("Failed to compile " + path + ". ", shader_id);
+        throw_on_fail("Failed to compile shader " + path + ". ", shader_id, false);
     }
 
     program_id = glCreateProgram();
@@ -38,7 +38,7 @@ Shader::Shader(std::string vertex, std::string fragment)
         glAttachShader(program_id, shader_id);
     }
     glLinkProgram(program_id);
-    throw_on_fail("Failed to link program. ", program_id);
+    throw_on_fail("Failed to link program. ", program_id, true);
 
     for (auto &[shader_id, _] : shaders)
     {
@@ -66,16 +66,22 @@ std::string Shader::from_file(std::string path)
     }
 }
 
-void Shader::throw_on_fail(std::string msg, GLuint id)
+void Shader::throw_on_fail(std::string msg, GLuint id, bool linking)
 {
     int success;
     char info[1024];
 
-    glGetShaderiv(id, GL_COMPILE_STATUS, &success);
+    if (linking)
+        glGetProgramiv(id, GL_LINK_STATUS, &success);
+    else
+        glGetShaderiv(id, GL_COMPILE_STATUS, &success);
 
     if (not success)
     {
-        glGetShaderInfoLog(id, 512, NULL, info);
+        if (linking)
+            glGetProgramInfoLog(id, 512, NULL, info);
+        else
+            glGetShaderInfoLog(id, 512, NULL, info);
         throw ShaderException(msg.append(info));
     }
 }
