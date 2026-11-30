@@ -48,7 +48,7 @@ Shader::Shader(std::string vertex, std::string fragment)
 
 Shader::~Shader() { glDeleteProgram(program_id); }
 
-void Shader::use() { glUseProgram(program_id); }
+void Shader::use() const { glUseProgram(program_id); }
 
 std::string Shader::from_file(std::string path)
 {

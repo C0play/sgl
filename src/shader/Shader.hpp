@@ -13,7 +13,7 @@ class Shader
 
     // TODO: add uniform setters
 
-    void use();
+    void use() const;
 
   private:
     unsigned int program_id;
