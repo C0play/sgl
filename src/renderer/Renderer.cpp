@@ -1,0 +1,80 @@
+#include "Renderer.hpp"
+#include "Object.hpp"
+
+namespace engine
+{
+
+const Renderer &
+Renderer::add(const engine::Mesh &mesh, const engine::Shader &shader, const glm::mat4 &model)
+{
+    return add(mesh, shader, std::vector<glm::mat4>{model});
+}
+
+const Renderer &Renderer::add(
+    const engine::Mesh &mesh, const engine::Shader &shader, const std::vector<glm::mat4> &models
+)
+{
+    Object object = {.mesh = mesh, .shader = shader, .models = models};
+
+    glGenVertexArrays(1, &object.vao);
+    glBindVertexArray(object.vao);
+
+    glGenBuffers(1, &object.vertex_vbo);
+    glGenBuffers(1, &object.instance_vbo);
+    glGenBuffers(1, &object.ebo);
+
+    const std::vector<float> &vertices = mesh.get_vertex_data();
+    glBindBuffer(GL_ARRAY_BUFFER, object.vertex_vbo);
+    glBufferData(GL_ARRAY_BUFFER, vertices.size() * sizeof(float), vertices.data(), GL_STATIC_DRAW);
+
+    const std::vector<unsigned int> &indices = mesh.get_index_data();
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, object.ebo);
+    glBufferData(
+        GL_ELEMENT_ARRAY_BUFFER,
+        indices.size() * sizeof(unsigned int),
+        indices.data(),
+        GL_STATIC_DRAW
+    );
+
+    for (const VertexAttribute &attrib : mesh.get_attributes())
+    {
+        glVertexAttribPointer(
+            attrib.index,
+            attrib.size,
+            attrib.type,
+            attrib.normalized,
+            attrib.stride,
+            (void *)attrib.offset
+        );
+        glEnableVertexAttribArray(attrib.index);
+    }
+
+    glBindVertexArray(0);
+    glBindBuffer(GL_ARRAY_BUFFER, 0);
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0);
+
+    objects.push_back(object);
+
+    return *this;
+}
+
+void Renderer::draw(glm::mat4 &vp, float time)
+{
+    for (auto &object : objects)
+    {
+        object.shader.use();
+        glBindVertexArray(object.vao);
+
+        glDrawElementsInstanced(
+            GL_TRIANGLES,
+            object.mesh.get_index_data().size(),
+            GL_UNSIGNED_INT,
+            0,
+            object.models.size()
+        );
+    }
+
+    glBindVertexArray(0);
+}
+
+} // namespace engine
