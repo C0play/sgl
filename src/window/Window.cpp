@@ -1,6 +1,6 @@
 #include "glad/gl.h"
 #include <GLFW/glfw3.h>
-#include <utility>
+#include <unordered_map>
 
 #include "Context.hpp"
 #include "Window.hpp"
@@ -9,9 +9,13 @@
 namespace engine
 {
 
+std::unordered_map<GLFWwindow *, Input *> window_inputs;
+
 Window::Window(int width, int height, std::string title)
 {
     engine::Context::init();
+
+    aspect = (float)width / (float)height;
 
     glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 4);
     glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 6);
@@ -32,37 +36,50 @@ Window::Window(int width, int height, std::string title)
     }
 
     glViewport(0, 0, width, height);
+    glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+
+    window_inputs[window] = &input_;
+
+    glfwSetKeyCallback(window, [](GLFWwindow *win, int key, int, int action, int) {
+        auto input = window_inputs.find(win);
+        if (input != window_inputs.end())
+            input->second->on_key(key, action);
+    });
+
+    glfwSetCursorPosCallback(window, [](GLFWwindow *win, double x, double y) {
+        auto input = window_inputs.find(win);
+        if (input != window_inputs.end())
+            input->second->on_mouse_move(x, y);
+    });
 }
 
 Window::~Window()
 {
     if (window != nullptr)
+    {
         glfwDestroyWindow(window);
+        window_inputs.erase(window);
+    }
 }
 
-void Window::close() { close_flag = true; }
-
-bool Window::should_close() { return glfwWindowShouldClose(window) or close_flag; }
+bool Window::should_close() { return glfwWindowShouldClose(window); }
 
 void Window::swap_buffers() { glfwSwapBuffers(window); }
 
 void Window::poll_events()
 {
+    input_.begin_frame();
     glfwPollEvents();
-    for (auto &[key, cb] : input.get_callbacks())
-    {
-        int state = glfwGetKey(window, key);
-        cb(key, state);
-    }
 }
 
-std::pair<double, double> Window::get_cursor_pos()
+float Window::get_aspect() { return aspect; }
+
+const Input &Window::input() { return input_; }
+
+void Window::set_viewport(int width, int height)
 {
-    double x, y;
-    glfwGetCursorPos(window, &x, &y);
-    return std::make_pair(x, y);
+    glViewport(0, 0, width, height);
+    aspect = (float)width / (float)height;
 }
-
-void Window::set_viewport(int width, int height) { glViewport(0, 0, width, height); }
 
 } // namespace engine

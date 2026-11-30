@@ -1,7 +1,7 @@
 #include <glm/ext/matrix_clip_space.hpp>
 #include <glm/ext/matrix_transform.hpp>
-#include <iostream>
 
+#include "camera/Camera.hpp"
 #include "mesh/Mesh.hpp"
 #include "renderer/Renderer.hpp"
 #include "shader/Shader.hpp"
@@ -38,30 +38,29 @@ int main()
     engine::Mesh cube(vertices, indices);
     engine::Shader shader("test/cube.vert", "test/cube.frag");
 
-    glm::mat4 model = glm::mat4(1.0f);
+    engine::Camera::InitialState st = {.pos = glm::vec3(0), .yaw = 0, .pitch = 0};
+    engine::Camera camera(st, 60.0, 2.0, 45.0, 0.1, 100.0);
 
     engine::Renderer renderer;
-    renderer.add(cube, shader, model);
+    renderer.add(cube, shader, glm::mat4(1.0f));
 
-    glm::mat4 view =
-        glm::lookAt(glm::vec3(2.0f, 2.0f, 3.0f), glm::vec3(0.0f), glm::vec3(0.0f, 1.0f, 0.0f));
-    glm::mat4 proj =
-        glm::perspective(glm::radians(45.0f), static_cast<float>(width) / height, 0.1f, 100.0f);
-    glm::mat4 vp = proj * view;
+    double last_time = glfwGetTime();
 
-    while (!window.should_close())
+    while (not window.should_close() and not window.input().down(GLFW_KEY_ESCAPE))
     {
+        double now = glfwGetTime();
+        float dt = (float)(now - last_time);
+        last_time = now;
+
+        window.poll_events();
+        camera.update(window.input(), dt);
+
         glClearColor(0.1f, 0.1f, 0.15f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-        window.input
-            .add_keyboard_cb(GLFW_KEY_SPACE, GLFW_PRESS, []() { std::cout << "Input works!!!\n"; })
-            .add_keyboard_cb(GLFW_KEY_ESCAPE, GLFW_PRESS, [&window]() { window.close(); });
-
-        renderer.draw(vp, static_cast<float>(glfwGetTime()));
+        renderer.draw(camera.get_perspective(window.get_aspect()) * camera.get_view(), now);
 
         window.swap_buffers();
-        window.poll_events();
     }
 
     return 0;
