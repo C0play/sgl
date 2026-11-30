@@ -14,7 +14,11 @@ const Renderer &Renderer::add(
     const engine::Mesh &mesh, const engine::Shader &shader, const std::vector<glm::mat4> &models
 )
 {
-    Object object = {.mesh = mesh, .shader = shader, .models = models};
+    Object object = {
+        .shader = shader,
+        .instance_count = models.size(),
+        .indices_count = mesh.get_index_data().size()
+    };
 
     glGenVertexArrays(1, &object.vao);
     glBindVertexArray(object.vao);
@@ -23,20 +27,13 @@ const Renderer &Renderer::add(
     glGenBuffers(1, &object.instance_vbo);
     glGenBuffers(1, &object.ebo);
 
+    auto attributes = mesh.get_attributes();
+
     const std::vector<float> &vertices = mesh.get_vertex_data();
     glBindBuffer(GL_ARRAY_BUFFER, object.vertex_vbo);
     glBufferData(GL_ARRAY_BUFFER, vertices.size() * sizeof(float), vertices.data(), GL_STATIC_DRAW);
 
-    const std::vector<unsigned int> &indices = mesh.get_index_data();
-    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, object.ebo);
-    glBufferData(
-        GL_ELEMENT_ARRAY_BUFFER,
-        indices.size() * sizeof(unsigned int),
-        indices.data(),
-        GL_STATIC_DRAW
-    );
-
-    for (const VertexAttribute &attrib : mesh.get_attributes())
+    for (const VertexAttribute &attrib : attributes)
     {
         glVertexAttribPointer(
             attrib.index,
@@ -48,6 +45,34 @@ const Renderer &Renderer::add(
         );
         glEnableVertexAttribArray(attrib.index);
     }
+
+    glBindBuffer(GL_ARRAY_BUFFER, object.instance_vbo);
+    glBufferData(GL_ARRAY_BUFFER, models.size() * sizeof(glm::mat4), models.data(), GL_STATIC_DRAW);
+
+    for (int i = 0; i < 4; i++)
+    {
+        int index = attributes.size() + i;
+
+        glEnableVertexAttribArray(index);
+        glVertexAttribPointer(
+            index,
+            4,
+            GL_FLOAT,
+            GL_FALSE,
+            sizeof(glm::mat4),
+            (void *)(i * sizeof(glm::vec4))
+        );
+        glVertexAttribDivisor(index, 1);
+    }
+
+    const std::vector<unsigned int> &indices = mesh.get_index_data();
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, object.ebo);
+    glBufferData(
+        GL_ELEMENT_ARRAY_BUFFER,
+        indices.size() * sizeof(unsigned int),
+        indices.data(),
+        GL_STATIC_DRAW
+    );
 
     glBindVertexArray(0);
     glBindBuffer(GL_ARRAY_BUFFER, 0);
@@ -70,10 +95,10 @@ void Renderer::draw(const glm::mat4 &vp, float time)
 
         glDrawElementsInstanced(
             GL_TRIANGLES,
-            object.mesh.get_index_data().size(),
+            object.indices_count,
             GL_UNSIGNED_INT,
             0,
-            object.models.size()
+            object.instance_count
         );
     }
 

@@ -42,7 +42,17 @@ int main()
     engine::Camera camera(st, 60.0, 2.0, 45.0, 0.1, 100.0);
 
     engine::Renderer renderer;
-    renderer.add(cube, shader, glm::mat4(1.0f));
+    renderer.add(
+        cube,
+        shader,
+        {
+            glm::translate(glm::mat4(1.0f), glm::vec3(0.0f)),
+            glm::translate(glm::mat4(1.0f), glm::vec3(3.0f)),
+            glm::translate(glm::mat4(1.0f), glm::vec3(-3.0f)),
+            glm::translate(glm::mat4(1.0f), glm::vec3(6.0f)),
+            glm::translate(glm::mat4(1.0f), glm::vec3(-6.0f)),
+        }
+    );
 
     double last_time = glfwGetTime();
 
