@@ -5,7 +5,6 @@
 #include "Context.hpp"
 #include "Window.hpp"
 #include "exception/Window.hpp"
-#include "input/Input.hpp"
 
 namespace engine
 {
@@ -41,11 +40,21 @@ Window::~Window()
         glfwDestroyWindow(window);
 }
 
-bool Window::should_close() { return glfwWindowShouldClose(window); }
+void Window::close() { close_flag = true; }
+
+bool Window::should_close() { return glfwWindowShouldClose(window) or close_flag; }
 
 void Window::swap_buffers() { glfwSwapBuffers(window); }
 
-void Window::poll_events() { glfwPollEvents(); }
+void Window::poll_events()
+{
+    glfwPollEvents();
+    for (auto &[key, cb] : input.get_callbacks())
+    {
+        int state = glfwGetKey(window, key);
+        cb(key, state);
+    }
+}
 
 std::pair<double, double> Window::get_cursor_pos()
 {

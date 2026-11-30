@@ -1,20 +1,18 @@
 #include <glm/ext/matrix_clip_space.hpp>
 #include <glm/ext/matrix_transform.hpp>
-#include <glm/mat4x4.hpp>
-#include <glm/vec3.hpp>
-#include <vector>
+#include <iostream>
 
-#include "../src/mesh/Mesh.hpp"
-#include "../src/renderer/Renderer.hpp"
-#include "../src/shader/Shader.hpp"
-#include "../src/window/Window.hpp"
+#include "mesh/Mesh.hpp"
+#include "renderer/Renderer.hpp"
+#include "shader/Shader.hpp"
+#include "window/Window.hpp"
 
 int main()
 {
     const int width = 1920;
     const int height = 1080;
 
-    engine::Window win(width, height, "test");
+    engine::Window window(width, height, "test");
     glEnable(GL_DEPTH_TEST);
 
     std::vector<glm::vec3> vertices = {
@@ -51,15 +49,19 @@ int main()
         glm::perspective(glm::radians(45.0f), static_cast<float>(width) / height, 0.1f, 100.0f);
     glm::mat4 vp = proj * view;
 
-    while (!win.should_close())
+    while (!window.should_close())
     {
         glClearColor(0.1f, 0.1f, 0.15f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
+        window.input
+            .add_keyboard_cb(GLFW_KEY_SPACE, GLFW_PRESS, []() { std::cout << "Input works!!!\n"; })
+            .add_keyboard_cb(GLFW_KEY_ESCAPE, GLFW_PRESS, [&window]() { window.close(); });
+
         renderer.draw(vp, static_cast<float>(glfwGetTime()));
 
-        win.swap_buffers();
-        win.poll_events();
+        window.swap_buffers();
+        window.poll_events();
     }
 
     return 0;

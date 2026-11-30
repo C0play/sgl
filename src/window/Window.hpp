@@ -5,15 +5,19 @@
 #include <string>
 #include <utility>
 
-
+#include "input/Input.hpp"
 
 namespace engine
 {
 class Window
 {
   public:
+    Input input;
+
     Window(int width, int height, std::string title);
     ~Window();
+
+    void close();
 
     bool should_close();
     void swap_buffers();
@@ -25,5 +29,6 @@ class Window
 
   private:
     GLFWwindow *window = nullptr;
+    bool close_flag = false;
 };
 } // namespace engine
