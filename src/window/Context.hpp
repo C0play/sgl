@@ -1,9 +1,9 @@
 #pragma once
 
-#include "../../libs/glad/gl.h"
+#include "glad/gl.h"
 #include <GLFW/glfw3.h>
 
-#include "../exception/Window.hpp"
+#include "exception/Window.hpp"
 
 namespace engine
 {

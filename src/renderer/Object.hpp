@@ -1,7 +1,7 @@
 #pragma once
 
-#include "../mesh/Mesh.hpp"
-#include "../shader/Shader.hpp"
+#include "mesh/Mesh.hpp"
+#include "shader/Shader.hpp"
 #include <glm/ext/matrix_float4x4.hpp>
 #include <vector>
 

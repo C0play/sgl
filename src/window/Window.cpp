@@ -1,10 +1,11 @@
-#include "../../libs/glad/gl.h"
+#include "glad/gl.h"
 #include <GLFW/glfw3.h>
 #include <utility>
 
-#include "../exception/Window.hpp"
 #include "Context.hpp"
 #include "Window.hpp"
+#include "exception/Window.hpp"
+#include "input/Input.hpp"
 
 namespace engine
 {

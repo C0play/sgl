@@ -1,5 +1,5 @@
 #include "Shader.hpp"
-#include "../exception/Shader.hpp"
+#include "exception/Shader.hpp"
 
 #include <fstream>
 #include <glm/gtc/type_ptr.hpp>

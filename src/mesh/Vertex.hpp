@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../../libs/glad/gl.h"
+#include "glad/gl.h"
 #include <cstddef>
 
 const int vertex_size = 3;

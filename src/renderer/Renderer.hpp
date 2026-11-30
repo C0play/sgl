@@ -3,8 +3,8 @@
 #include <glm/ext/matrix_float4x4.hpp>
 #include <vector>
 
-#include "../mesh/Mesh.hpp"
-#include "../shader/Shader.hpp"
+#include "mesh/Mesh.hpp"
+#include "shader/Shader.hpp"
 #include "Object.hpp"
 
 namespace engine

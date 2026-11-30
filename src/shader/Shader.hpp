@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../../libs/glad/gl.h"
+#include "glad/gl.h"
 #include <glm/ext/matrix_float4x4.hpp>
 #include <string>
 
