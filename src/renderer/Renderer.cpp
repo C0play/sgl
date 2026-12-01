@@ -1,5 +1,7 @@
 #include "Renderer.hpp"
 #include "Object.hpp"
+#include "renderer/mesh/Vertex.hpp"
+#include <glm/ext/vector_float3.hpp>
 
 namespace engine
 {
@@ -27,13 +29,11 @@ Renderer &Renderer::add(
     glGenBuffers(1, &object.instance_vbo);
     glGenBuffers(1, &object.ebo);
 
-    auto attributes = mesh.get_attributes();
-
     const std::vector<float> &vertices = mesh.get_vertex_data();
     glBindBuffer(GL_ARRAY_BUFFER, object.vertex_vbo);
     glBufferData(GL_ARRAY_BUFFER, vertices.size() * sizeof(float), vertices.data(), GL_STATIC_DRAW);
 
-    for (const VertexAttribute &attrib : attributes)
+    for (const VertexAttribute &attrib : mesh.get_attributes())
     {
         glVertexAttribPointer(
             attrib.index,
@@ -51,7 +51,7 @@ Renderer &Renderer::add(
 
     for (int i = 0; i < 4; i++)
     {
-        int index = attributes.size() + i;
+        int index = ConfiguredAttributes + i;
 
         glEnableVertexAttribArray(index);
         glVertexAttribPointer(
@@ -83,15 +83,17 @@ Renderer &Renderer::add(
     return *this;
 }
 
-void Renderer::draw(const glm::mat4 &vp, float time)
+void Renderer::draw(
+    const glm::mat4 &vp, float time, const std::vector<std::function<void()>> &uniforms
+)
 {
     for (auto &object : objects)
     {
         object.shader.use();
         glBindVertexArray(object.vao);
 
-        object.shader.set_float(0, time);
-        object.shader.set_mat4(1, vp);
+        for (auto &set_uniform : uniforms)
+            set_uniform();
 
         glDrawElementsInstanced(
             GL_TRIANGLES,

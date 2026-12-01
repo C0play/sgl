@@ -23,19 +23,13 @@ int main()
 
     engine::Renderer renderer;
     renderer
+        .add(engine::shape::cube, shader_white, glm::translate(glm::mat4(1.0f), glm::vec3(0.0f)))
         .add(
             engine::shape::cube,
             shader,
             {
-                glm::translate(glm::mat4(1.0f), glm::vec3(0.0f)),
                 glm::translate(glm::mat4(1.0f), glm::vec3(3.0f)),
                 glm::translate(glm::mat4(1.0f), glm::vec3(-3.0f)),
-            }
-        )
-        .add(
-            engine::shape::cube,
-            shader_white,
-            {
                 glm::translate(glm::mat4(1.0f), glm::vec3(6.0f)),
                 glm::translate(glm::mat4(1.0f), glm::vec3(-6.0f)),
             }
@@ -55,7 +49,18 @@ int main()
         glClearColor(0.1f, 0.1f, 0.15f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-        renderer.draw(camera.get_perspective(window.get_aspect()) * camera.get_view(), now);
+        const glm::mat4 vp = camera.get_perspective(window.get_aspect()) * camera.get_view();
+
+        renderer.draw(
+            camera.get_perspective(window.get_aspect()) * camera.get_view(),
+            dt,
+            {
+                [&shader, dt]() { shader.set_float(0, dt); },
+                [&shader, vp]() { shader.set_mat4(1, vp); },
+                [&shader]() { shader.set_vec3(10, glm::vec3(0)); },
+                [&shader]() { shader.set_vec3(11, glm::vec3(1)); },
+            }
+        );
 
         window.swap_buffers();
     }

@@ -1,5 +1,6 @@
 #pragma once
 
+#include <functional>
 #include <glm/ext/matrix_float4x4.hpp>
 #include <vector>
 
@@ -16,14 +17,13 @@ class Renderer
     Renderer() {};
     ~Renderer() {};
 
-    Renderer &
-    add(const engine::Mesh &mesh, const engine::Shader &shader, const glm::mat4 &model);
+    Renderer &add(const engine::Mesh &mesh, const engine::Shader &shader, const glm::mat4 &model);
     Renderer &
     add(const engine::Mesh &mesh,
         const engine::Shader &shader,
         const std::vector<glm::mat4> &models);
 
-    void draw(const glm::mat4 &vp, float time);
+    void draw(const glm::mat4 &vp, float time, const std::vector<std::function<void()>> &uniforms);
 
   private:
     std::vector<Object> objects;
