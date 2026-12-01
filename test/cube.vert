@@ -3,19 +3,21 @@
 
 layout(location = 0) in vec3 aPos;
 layout(location = 2) in vec3 aNormal;
-layout(location = 3) in mat4 aModel;
+layout(location = 3) in mat4 aModelMat;
+layout(location = 7) in mat4 aNormalMat;
 
 layout(location = 0) uniform float uTime;
-layout(location = 1) uniform mat4 uViewProjection;
+layout(location = 1) uniform mat4 uViewProjectionMatrix;
 
 out vec3 vPos;
 out vec3 vNormal;
 
 void main()
 {
-    vec4 world = aModel * vec4(aPos, 1.0);
-    gl_Position = uViewProjection * world;
+    vec4 world = aModelMat * vec4(aPos, 1.0);
+    gl_Position = uViewProjectionMatrix * world;
 
     vPos = vec3(world);
+    // vNormal = mat3(aNormalMat) * aNormal;
     vNormal = aNormal;
 }
