@@ -84,11 +84,7 @@ void Camera::update(const Input &input, float dt)
 void Camera::move_forward(float distance)
 {
     // Camera forward vector points at -z.
-    glm::vec3 forward(
-        -std::sin(yaw) * std::cos(pitch),
-        std::sin(pitch),
-        -std::cos(yaw) * std::cos(pitch)
-    );
+    glm::vec3 forward(-std::sin(yaw) * std::cos(pitch), 0.0f, -std::cos(yaw) * std::cos(pitch));
 
     position += forward * distance;
 }
