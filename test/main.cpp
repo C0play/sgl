@@ -2,9 +2,9 @@
 #include <glm/ext/matrix_transform.hpp>
 
 #include "camera/Camera.hpp"
-#include "mesh/Mesh.hpp"
 #include "renderer/Renderer.hpp"
-#include "shader/Shader.hpp"
+#include "renderer/mesh/Mesh.hpp"
+#include "renderer/shader/Shader.hpp"
 #include "window/Window.hpp"
 
 int main()
