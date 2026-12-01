@@ -90,8 +90,8 @@ void Renderer::draw(const glm::mat4 &vp, float time)
         object.shader.use();
         glBindVertexArray(object.vao);
 
-        object.shader.setFloat(0, time);
-        object.shader.setMat4(1, vp);
+        object.shader.set_float(0, time);
+        object.shader.set_mat4(1, vp);
 
         glDrawElementsInstanced(
             GL_TRIANGLES,

@@ -12,6 +12,26 @@
 namespace engine
 {
 
+void throw_on_fail(std::string msg, GLuint id, bool linking)
+{
+    int success;
+    char info[1024];
+
+    if (linking)
+        glGetProgramiv(id, GL_LINK_STATUS, &success);
+    else
+        glGetShaderiv(id, GL_COMPILE_STATUS, &success);
+
+    if (not success)
+    {
+        if (linking)
+            glGetProgramInfoLog(id, 512, NULL, info);
+        else
+            glGetShaderInfoLog(id, 512, NULL, info);
+        throw ShaderException(msg.append(info));
+    }
+}
+
 Shader::Shader(std::string vertex, std::string fragment)
 {
     std::pmr::vector<std::pair<GLuint, std::string &>> shaders;
@@ -51,12 +71,17 @@ Shader::~Shader() { glDeleteProgram(program_id); }
 
 void Shader::use() const { glUseProgram(program_id); }
 
-void Shader::setMat4(unsigned int location, const glm::mat4 &M) const
+void Shader::set_mat4(unsigned int location, const glm::mat4 &M) const
 {
     glUniformMatrix4fv(location, 1, GL_FALSE, glm::value_ptr(M));
 }
 
-void Shader::setFloat(unsigned int location, float val) const { glUniform1f(location, val); }
+void Shader::set_float(unsigned int location, float val) const { glUniform1f(location, val); }
+
+void Shader::set_vec3(unsigned int location, const glm::vec3 &v) const
+{
+    glUniform3fv(location, 1, glm::value_ptr(v));
+}
 
 std::string Shader::from_file(std::string path)
 {
@@ -71,26 +96,6 @@ std::string Shader::from_file(std::string path)
     {
         std::string msg = "Failed to load shader source from file. ";
         throw ShaderException(msg.append(e.what()));
-    }
-}
-
-void Shader::throw_on_fail(std::string msg, GLuint id, bool linking)
-{
-    int success;
-    char info[1024];
-
-    if (linking)
-        glGetProgramiv(id, GL_LINK_STATUS, &success);
-    else
-        glGetShaderiv(id, GL_COMPILE_STATUS, &success);
-
-    if (not success)
-    {
-        if (linking)
-            glGetProgramInfoLog(id, 512, NULL, info);
-        else
-            glGetShaderInfoLog(id, 512, NULL, info);
-        throw ShaderException(msg.append(info));
     }
 }
 

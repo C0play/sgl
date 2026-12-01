@@ -12,8 +12,9 @@ class Shader
     Shader(std::string vertex, std::string fragment);
     ~Shader();
 
-    void setMat4(unsigned int location, const glm::mat4 &M) const;
-    void setFloat(unsigned int location, float val) const;
+    void set_mat4(unsigned int location, const glm::mat4 &M) const;
+    void set_float(unsigned int location, float val) const;
+    void set_vec3(unsigned int location, const glm::vec3 &v) const;
     // TODO: add uniform setters
 
     void use() const;
@@ -24,6 +25,5 @@ class Shader
     unsigned int fragment_id;
 
     std::string from_file(std::string path);
-    void throw_on_fail(std::string msg, GLuint id, bool linking);
 };
 } // namespace engine
