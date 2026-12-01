@@ -6,13 +6,12 @@
 namespace engine
 {
 
-Renderer &
-Renderer::add(const engine::Mesh &mesh, const engine::Shader &shader, const glm::mat4 &model)
+int Renderer::add(const engine::Mesh &mesh, const engine::Shader &shader, const glm::mat4 &model)
 {
     return add(mesh, shader, std::vector<glm::mat4>{model});
 }
 
-Renderer &Renderer::add(
+int Renderer::add(
     const engine::Mesh &mesh, const engine::Shader &shader, const std::vector<glm::mat4> &models
 )
 {
@@ -80,20 +79,15 @@ Renderer &Renderer::add(
 
     objects.push_back(object);
 
-    return *this;
+    return objects.size() - 1;
 }
 
-void Renderer::draw(
-    const glm::mat4 &vp, float time, const std::vector<std::function<void()>> &uniforms
-)
+void Renderer::draw()
 {
     for (auto &object : objects)
     {
         object.shader.use();
         glBindVertexArray(object.vao);
-
-        for (auto &set_uniform : uniforms)
-            set_uniform();
 
         glDrawElementsInstanced(
             GL_TRIANGLES,
@@ -105,6 +99,16 @@ void Renderer::draw(
     }
 
     glBindVertexArray(0);
+}
+
+void Renderer::set_uniforms(
+    int object_id, const std::vector<std::function<void(const Shader &)>> &uniforms
+)
+{
+    auto &object = objects[object_id];
+
+    for (auto &set_uniform : uniforms)
+        set_uniform(object.shader);
 }
 
 } // namespace engine

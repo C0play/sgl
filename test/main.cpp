@@ -22,18 +22,22 @@ int main()
     engine::Camera camera(st, 60.0, 2.0, 45.0, 0.1, 100.0);
 
     engine::Renderer renderer;
-    renderer
-        .add(engine::shape::cube, shader_white, glm::translate(glm::mat4(1.0f), glm::vec3(0.0f)))
-        .add(
-            engine::shape::cube,
-            shader,
-            {
-                glm::translate(glm::mat4(1.0f), glm::vec3(3.0f)),
-                glm::translate(glm::mat4(1.0f), glm::vec3(-3.0f)),
-                glm::translate(glm::mat4(1.0f), glm::vec3(6.0f)),
-                glm::translate(glm::mat4(1.0f), glm::vec3(-6.0f)),
-            }
-        );
+    int light_id = renderer.add(
+        engine::shape::cube,
+        shader_white,
+        glm::translate(glm::mat4(1.0f), glm::vec3(0.0f))
+    );
+
+    int cubes_id = renderer.add(
+        engine::shape::cube,
+        shader,
+        {
+            glm::translate(glm::mat4(1.0f), glm::vec3(3.0f)),
+            glm::translate(glm::mat4(1.0f), glm::vec3(-3.0f)),
+            glm::translate(glm::mat4(1.0f), glm::vec3(6.0f)),
+            glm::translate(glm::mat4(1.0f), glm::vec3(-6.0f)),
+        }
+    );
 
     double last_time = glfwGetTime();
 
@@ -51,16 +55,16 @@ int main()
 
         const glm::mat4 vp = camera.get_perspective(window.get_aspect()) * camera.get_view();
 
-        renderer.draw(
-            camera.get_perspective(window.get_aspect()) * camera.get_view(),
-            dt,
+        renderer.set_uniforms(
+            cubes_id,
             {
-                [&shader, dt]() { shader.set_float(0, dt); },
-                [&shader, vp]() { shader.set_mat4(1, vp); },
-                [&shader]() { shader.set_vec3(10, glm::vec3(0)); },
-                [&shader]() { shader.set_vec3(11, glm::vec3(1)); },
+                [dt](const engine::Shader &sh) { sh.set_float(0, dt); },
+                [vp](const engine::Shader &sh) { sh.set_mat4(1, vp); },
+                [](const engine::Shader &sh) { sh.set_vec3(10, glm::vec3(0)); },
+                [](const engine::Shader &sh) { sh.set_vec3(11, glm::vec3(1)); },
             }
         );
+        renderer.draw();
 
         window.swap_buffers();
     }
