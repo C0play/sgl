@@ -73,14 +73,17 @@ void Shader::use() const { glUseProgram(program_id); }
 
 void Shader::set_mat4(unsigned int location, const glm::mat4 &M) const
 {
-    glUniformMatrix4fv(location, 1, GL_FALSE, glm::value_ptr(M));
+    glProgramUniformMatrix4fv(program_id, location, 1, GL_FALSE, glm::value_ptr(M));
 }
 
-void Shader::set_float(unsigned int location, float val) const { glUniform1f(location, val); }
+void Shader::set_float(unsigned int location, float val) const
+{
+    glProgramUniform1f(program_id, location, val);
+}
 
 void Shader::set_vec3(unsigned int location, const glm::vec3 &v) const
 {
-    glUniform3fv(location, 1, glm::value_ptr(v));
+    glProgramUniform3fv(program_id, location, 1, glm::value_ptr(v));
 }
 
 std::string Shader::from_file(std::string path)

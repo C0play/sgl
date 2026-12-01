@@ -17,11 +17,16 @@ class Renderer
     Renderer() {};
     ~Renderer() {};
 
-    int add(const engine::Mesh &mesh, const engine::Shader &shader, const glm::mat4 &model);
     int
     add(const engine::Mesh &mesh,
         const engine::Shader &shader,
-        const std::vector<glm::mat4> &models);
+        const glm::mat4 &model,
+        const glm::mat4 &normal);
+    int
+    add(const engine::Mesh &mesh,
+        const engine::Shader &shader,
+        const std::vector<glm::mat4> &models,
+        const std::vector<glm::mat4> &normals);
 
     void
     set_uniforms(int object_id, const std::vector<std::function<void(const Shader &)>> &uniforms);

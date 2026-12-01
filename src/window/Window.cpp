@@ -35,8 +35,11 @@ Window::Window(int width, int height, std::string title)
         throw WindowException("Failed to initialize GLAD.");
     }
 
-    glViewport(0, 0, width, height);
     glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+
+    int fb_width, fb_height;
+    glfwGetFramebufferSize(window, &fb_width, &fb_height);
+    set_viewport(fb_width, fb_height);
 
     window_inputs[window] = &input_;
 
