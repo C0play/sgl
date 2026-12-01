@@ -4,13 +4,13 @@
 namespace engine
 {
 
-const Renderer &
+Renderer &
 Renderer::add(const engine::Mesh &mesh, const engine::Shader &shader, const glm::mat4 &model)
 {
     return add(mesh, shader, std::vector<glm::mat4>{model});
 }
 
-const Renderer &Renderer::add(
+Renderer &Renderer::add(
     const engine::Mesh &mesh, const engine::Shader &shader, const std::vector<glm::mat4> &models
 )
 {

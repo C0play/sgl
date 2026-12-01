@@ -37,22 +37,30 @@ int main()
 
     engine::Mesh cube(vertices, indices);
     engine::Shader shader("test/cube.vert", "test/cube.frag");
+    engine::Shader shader_white("test/cube.vert", "test/white.frag");
 
     engine::Camera::InitialState st = {.pos = glm::vec3(0), .yaw = 0, .pitch = 0};
     engine::Camera camera(st, 60.0, 2.0, 45.0, 0.1, 100.0);
 
     engine::Renderer renderer;
-    renderer.add(
-        cube,
-        shader,
-        {
-            glm::translate(glm::mat4(1.0f), glm::vec3(0.0f)),
-            glm::translate(glm::mat4(1.0f), glm::vec3(3.0f)),
-            glm::translate(glm::mat4(1.0f), glm::vec3(-3.0f)),
-            glm::translate(glm::mat4(1.0f), glm::vec3(6.0f)),
-            glm::translate(glm::mat4(1.0f), glm::vec3(-6.0f)),
-        }
-    );
+    renderer
+        .add(
+            cube,
+            shader,
+            {
+                glm::translate(glm::mat4(1.0f), glm::vec3(0.0f)),
+                glm::translate(glm::mat4(1.0f), glm::vec3(3.0f)),
+                glm::translate(glm::mat4(1.0f), glm::vec3(-3.0f)),
+            }
+        )
+        .add(
+            cube,
+            shader_white,
+            {
+                glm::translate(glm::mat4(1.0f), glm::vec3(6.0f)),
+                glm::translate(glm::mat4(1.0f), glm::vec3(-6.0f)),
+            }
+        );
 
     double last_time = glfwGetTime();
 
