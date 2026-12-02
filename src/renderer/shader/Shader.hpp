@@ -3,6 +3,7 @@
 #include "glad/gl.h"
 #include <glm/ext/matrix_float4x4.hpp>
 #include <string>
+#include <unordered_set>
 
 namespace engine
 {
@@ -23,7 +24,9 @@ class Shader
     unsigned int program_id;
     unsigned int vertex_id;
     unsigned int fragment_id;
+    std::unordered_set<unsigned int> active_uniforms;
 
+    void cache_active_uniforms();
     std::string from_file(std::string path);
 };
 } // namespace engine

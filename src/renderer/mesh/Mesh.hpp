@@ -1,42 +1,41 @@
 #pragma once
 
-#include <cstddef>
 #include <glm/ext/vector_float2.hpp>
 #include <glm/ext/vector_float3.hpp>
 #include <vector>
 
-#include "Vertex.hpp"
-
 namespace engine
 {
+
+struct Vertex
+{
+    glm::vec3 pos;
+    glm::vec3 nrm = {0.0f, 0.0f, 0.0f};
+    glm::vec2 tex = {0.0f, 0.0f};
+};
 
 class Mesh
 {
   public:
-    Mesh(
-        const std::vector<glm::vec3> &vert_cords,
-        std::vector<unsigned int> indices,
-        const std::vector<glm::vec2> &tex_cords = {},
-        const std::vector<glm::vec3> &normals = {}
-    );
+    Mesh(const Mesh &) = delete;
+    Mesh(Mesh &&);
 
-    const std::vector<VertexAttribute> &get_attributes() const;
-    const std::vector<float> &get_vertex_data() const;
-    const std::vector<unsigned int> &get_index_data() const;
+    Mesh &operator=(const Mesh &) = delete;
+    Mesh &operator=(Mesh &&);
+
+    Mesh(const std::vector<Vertex> &vertices, const std::vector<unsigned int> &indices);
+    ~Mesh();
+
+    void bind() const;
+    void unbind() const;
+
+    size_t get_indices_count() const;
 
   private:
-    std::vector<float> vertex_data;
-    std::vector<unsigned int> indices;
-    std::vector<VertexAttribute> attributes;
-
-    void set_attributes(
-        const std::vector<glm::vec3> &vert_cords,
-        const std::vector<glm::vec2> &tex_cords,
-        const std::vector<glm::vec3> &normals
-    );
-
-    template <typename T>
-    void
-    add_attribute(const Constatns &desc, const std::vector<T> &src, size_t stride, size_t &offset);
+    unsigned int vbo = 0;
+    unsigned int ebo = 0;
+    unsigned int vao = 0;
+    size_t indices_count = 0;
 };
+
 } // namespace engine

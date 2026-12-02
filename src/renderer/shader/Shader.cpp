@@ -61,6 +61,8 @@ Shader::Shader(std::string vertex, std::string fragment)
     glLinkProgram(program_id);
     throw_on_fail("Failed to link program. ", program_id, true);
 
+    cache_active_uniforms();
+
     for (auto &[shader_id, _] : shaders)
     {
         glDeleteShader(shader_id);
@@ -73,14 +75,38 @@ void Shader::use() const { glUseProgram(program_id); }
 
 void Shader::set_mat4(unsigned int location, const glm::mat4 &M) const
 {
-    glUniformMatrix4fv(location, 1, GL_FALSE, glm::value_ptr(M));
+    if (!active_uniforms.contains(location))
+        return;
+    glProgramUniformMatrix4fv(program_id, location, 1, GL_FALSE, glm::value_ptr(M));
 }
 
-void Shader::set_float(unsigned int location, float val) const { glUniform1f(location, val); }
+void Shader::set_float(unsigned int location, float val) const
+{
+    if (!active_uniforms.contains(location))
+        return;
+    glProgramUniform1f(program_id, location, val);
+}
 
 void Shader::set_vec3(unsigned int location, const glm::vec3 &v) const
 {
-    glUniform3fv(location, 1, glm::value_ptr(v));
+    if (!active_uniforms.contains(location))
+        return;
+    glProgramUniform3fv(program_id, location, 1, glm::value_ptr(v));
+}
+
+void Shader::cache_active_uniforms()
+{
+    GLint active_count = 0;
+    glGetProgramInterfaceiv(program_id, GL_UNIFORM, GL_ACTIVE_RESOURCES, &active_count);
+
+    const GLenum prop = GL_LOCATION;
+    for (GLint i = 0; i < active_count; ++i)
+    {
+        GLint loc = -1;
+        glGetProgramResourceiv(program_id, GL_UNIFORM, i, 1, &prop, 1, nullptr, &loc);
+        if (loc >= 0)
+            active_uniforms.insert(static_cast<unsigned int>(loc));
+    }
 }
 
 std::string Shader::from_file(std::string path)

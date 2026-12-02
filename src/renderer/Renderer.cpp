@@ -1,108 +1,108 @@
+#include <algorithm>
+#include <glm/matrix.hpp>
+#include <tuple>
+
+#include "Constants.hpp"
 #include "Renderer.hpp"
-#include "Object.hpp"
+
+namespace
+{
+
+void set_mat_attribute(unsigned int base_loc, int dimensions, GLsizei stride, size_t base_offset)
+{
+    for (int i = 0; i < dimensions; ++i)
+    {
+        unsigned int loc = base_loc + i;
+        glEnableVertexAttribArray(loc);
+        glVertexAttribPointer(
+            loc,
+            dimensions,
+            GL_FLOAT,
+            GL_FALSE,
+            stride,
+            reinterpret_cast<void *>(base_offset + i * dimensions * sizeof(float))
+        );
+        glVertexAttribDivisor(loc, 1);
+    }
+}
+
+} // namespace
 
 namespace engine
 {
 
-Renderer &
-Renderer::add(const engine::Mesh &mesh, const engine::Shader &shader, const glm::mat4 &model)
+Renderer::Renderer() { glGenBuffers(1, &instance_vbo); }
+Renderer::~Renderer() { glDeleteBuffers(1, &instance_vbo); }
+
+void Renderer::submit(const Mesh &mesh, const Material &material, const glm::mat4 &model)
 {
-    return add(mesh, shader, std::vector<glm::mat4>{model});
+    requests.push_back({.mesh = &mesh, .material = &material, .model = model});
 }
 
-Renderer &Renderer::add(
-    const engine::Mesh &mesh, const engine::Shader &shader, const std::vector<glm::mat4> &models
-)
+void Renderer::draw(const FrameContext &context)
 {
-    Object object = {
-        .shader = shader,
-        .instance_count = models.size(),
-        .indices_count = mesh.get_index_data().size()
-    };
+    if (requests.empty())
+        return;
 
-    glGenVertexArrays(1, &object.vao);
-    glBindVertexArray(object.vao);
+    sort_requests();
 
-    glGenBuffers(1, &object.vertex_vbo);
-    glGenBuffers(1, &object.instance_vbo);
-    glGenBuffers(1, &object.ebo);
+    RenderRequest *prev = &requests[0];
 
-    auto attributes = mesh.get_attributes();
-
-    const std::vector<float> &vertices = mesh.get_vertex_data();
-    glBindBuffer(GL_ARRAY_BUFFER, object.vertex_vbo);
-    glBufferData(GL_ARRAY_BUFFER, vertices.size() * sizeof(float), vertices.data(), GL_STATIC_DRAW);
-
-    for (const VertexAttribute &attrib : attributes)
+    for (RenderRequest &req : requests)
     {
-        glVertexAttribPointer(
-            attrib.index,
-            attrib.size,
-            attrib.type,
-            attrib.normalized,
-            attrib.stride,
-            (void *)attrib.offset
+        if (not(req.mesh == prev->mesh and req.material == prev->material))
+        {
+            draw_batch(*prev, context);
+            instances.clear();
+        }
+        instances.push_back(
+            {.model = req.model, .normal = glm::mat3(glm::transpose(glm::inverse(req.model)))}
         );
-        glEnableVertexAttribArray(attrib.index);
+        prev = &req;
     }
+    draw_batch(*prev, context);
+    requests.clear();
+    instances.clear();
+}
 
-    glBindBuffer(GL_ARRAY_BUFFER, object.instance_vbo);
-    glBufferData(GL_ARRAY_BUFFER, models.size() * sizeof(glm::mat4), models.data(), GL_STATIC_DRAW);
+void Renderer::sort_requests()
+{
+    std::sort(requests.begin(), requests.end(), [](const RenderRequest &a, const RenderRequest &b) {
+        return std::tie(a.material->shader, a.material, a.mesh) <
+               std::tie(b.material->shader, b.material, b.mesh);
+    });
+}
 
-    for (int i = 0; i < 4; i++)
-    {
-        int index = attributes.size() + i;
+void Renderer::draw_batch(const RenderRequest &req, const FrameContext &context)
+{
 
-        glEnableVertexAttribArray(index);
-        glVertexAttribPointer(
-            index,
-            4,
-            GL_FLOAT,
-            GL_FALSE,
-            sizeof(glm::mat4),
-            (void *)(i * sizeof(glm::vec4))
-        );
-        glVertexAttribDivisor(index, 1);
-    }
+    req.mesh->bind();
 
-    const std::vector<unsigned int> &indices = mesh.get_index_data();
-    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, object.ebo);
+    glBindBuffer(GL_ARRAY_BUFFER, instance_vbo);
     glBufferData(
-        GL_ELEMENT_ARRAY_BUFFER,
-        indices.size() * sizeof(unsigned int),
-        indices.data(),
-        GL_STATIC_DRAW
+        GL_ARRAY_BUFFER,
+        instances.size() * sizeof(InstanceData),
+        instances.data(),
+        GL_STREAM_DRAW
     );
 
-    glBindVertexArray(0);
-    glBindBuffer(GL_ARRAY_BUFFER, 0);
-    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0);
+    set_mat_attribute(attrib::MODEL_MAT, 4, sizeof(InstanceData), offsetof(InstanceData, model));
+    set_mat_attribute(attrib::NORMAL_MAT, 3, sizeof(InstanceData), offsetof(InstanceData, normal));
 
-    objects.push_back(object);
+    req.material->shader->use();
+    req.material->shader->set_float(0, context.time);
+    req.material->shader->set_mat4(1, context.view_projection);
+    req.material->shader->set_vec3(10, context.light_pos);
+    req.material->shader->set_vec3(11, context.light_color);
+    req.material->shader->set_vec3(12, context.camera_pos);
 
-    return *this;
-}
-
-void Renderer::draw(const glm::mat4 &vp, float time)
-{
-    for (auto &object : objects)
-    {
-        object.shader.use();
-        glBindVertexArray(object.vao);
-
-        object.shader.set_float(0, time);
-        object.shader.set_mat4(1, vp);
-
-        glDrawElementsInstanced(
-            GL_TRIANGLES,
-            object.indices_count,
-            GL_UNSIGNED_INT,
-            0,
-            object.instance_count
-        );
-    }
-
-    glBindVertexArray(0);
+    glDrawElementsInstanced(
+        GL_TRIANGLES,
+        req.mesh->get_indices_count(),
+        GL_UNSIGNED_INT,
+        0,
+        instances.size()
+    );
 }
 
 } // namespace engine
