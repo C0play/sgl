@@ -1,4 +1,5 @@
 #include <algorithm>
+#include <glm/matrix.hpp>
 #include <tuple>
 
 #include "Constants.hpp"
@@ -7,19 +8,19 @@
 namespace
 {
 
-void add_mat4_attribute()
+void set_mat_attribute(unsigned int base_loc, int dimensions, GLsizei stride, size_t base_offset)
 {
-    for (unsigned int i = 0; i < 4; ++i)
+    for (int i = 0; i < dimensions; ++i)
     {
-        unsigned int loc = engine::attrib::MODEL_MAT + i;
+        unsigned int loc = base_loc + i;
         glEnableVertexAttribArray(loc);
         glVertexAttribPointer(
             loc,
-            4,
+            dimensions,
             GL_FLOAT,
             GL_FALSE,
-            sizeof(glm::mat4),
-            (void *)(sizeof(glm::vec4) * i)
+            stride,
+            reinterpret_cast<void *>(base_offset + i * dimensions * sizeof(float))
         );
         glVertexAttribDivisor(loc, 1);
     }
@@ -49,22 +50,19 @@ void Renderer::draw(const FrameContext &context)
 
     for (RenderRequest &req : requests)
     {
-        if (req.mesh == prev->mesh and req.material == prev->material)
-        {
-            models.emplace_back(std::move(req.model));
-        }
-        else
+        if (not(req.mesh == prev->mesh and req.material == prev->material))
         {
             draw_batch(*prev, context);
-            models.clear();
-
-            models.emplace_back(std::move(req.model));
+            instances.clear();
         }
+        instances.push_back(
+            {.model = req.model, .normal = glm::mat3(glm::transpose(glm::inverse(req.model)))}
+        );
         prev = &req;
     }
     draw_batch(*prev, context);
     requests.clear();
-    models.clear();
+    instances.clear();
 }
 
 void Renderer::sort_requests()
@@ -77,24 +75,33 @@ void Renderer::sort_requests()
 
 void Renderer::draw_batch(const RenderRequest &req, const FrameContext &context)
 {
+
     req.mesh->bind();
 
     glBindBuffer(GL_ARRAY_BUFFER, instance_vbo);
-    glBufferData(GL_ARRAY_BUFFER, models.size() * sizeof(glm::mat4), models.data(), GL_STREAM_DRAW);
-    add_mat4_attribute();
+    glBufferData(
+        GL_ARRAY_BUFFER,
+        instances.size() * sizeof(InstanceData),
+        instances.data(),
+        GL_STREAM_DRAW
+    );
+
+    set_mat_attribute(attrib::MODEL_MAT, 4, sizeof(InstanceData), offsetof(InstanceData, model));
+    set_mat_attribute(attrib::NORMAL_MAT, 3, sizeof(InstanceData), offsetof(InstanceData, normal));
 
     req.material->shader->use();
     req.material->shader->set_float(0, context.time);
     req.material->shader->set_mat4(1, context.view_projection);
     req.material->shader->set_vec3(10, context.light_pos);
     req.material->shader->set_vec3(11, context.light_color);
+    req.material->shader->set_vec3(12, context.camera_pos);
 
     glDrawElementsInstanced(
         GL_TRIANGLES,
         req.mesh->get_indices_count(),
         GL_UNSIGNED_INT,
         0,
-        models.size()
+        instances.size()
     );
 }
 

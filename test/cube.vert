@@ -19,6 +19,5 @@ void main()
     gl_Position = uViewProjectionMatrix * world;
 
     vPos = vec3(world);
-    // vNormal = mat3(aNormalMat) * aNormal;
-    vNormal = aNormal;
+    vNormal = mat3(aNormalMat) * aNormal;
 }

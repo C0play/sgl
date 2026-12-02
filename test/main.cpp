@@ -29,7 +29,7 @@ int main()
     engine::Mesh cube = engine::shape::make_cube();
 
     engine::Camera::InitialState st = {.pos = glm::vec3(0.0f, 0.0f, 20.0f), .yaw = 0, .pitch = 0};
-    engine::Camera camera(st, 60.0, 4.0, 45.0, 0.1, 100.0);
+    engine::Camera camera(st, 60.0, 7.0, 45.0, 0.1, 100.0);
 
     engine::Renderer renderer;
 

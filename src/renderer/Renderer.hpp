@@ -13,6 +13,7 @@ struct Material
 {
     const Shader *shader;
     glm::vec3 color = {1.0f, 1.0f, 1.0f};
+    float shininess = 0.3f;
 };
 
 struct RenderRequest
@@ -31,6 +32,12 @@ struct FrameContext
     float time = 0.0f;
 };
 
+struct InstanceData
+{
+    glm::mat4 model;
+    glm::mat3 normal;
+};
+
 class Renderer
 {
   public:
@@ -45,7 +52,7 @@ class Renderer
 
   private:
     std::vector<RenderRequest> requests;
-    std::vector<glm::mat4> models;
+    std::vector<InstanceData> instances;
     unsigned int instance_vbo = 0;
 
     void sort_requests();
