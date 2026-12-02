@@ -1,39 +1,54 @@
 #pragma once
 
-#include <functional>
 #include <glm/ext/matrix_float4x4.hpp>
 #include <vector>
 
-#include "Object.hpp"
-#include "mesh/Mesh.hpp"
+#include "renderer/mesh/Mesh.hpp"
 #include "shader/Shader.hpp"
 
 namespace engine
 {
 
+struct Material
+{
+    const Shader *shader;
+    glm::vec3 color = {1.0f, 1.0f, 1.0f};
+};
+
+struct RenderRequest
+{
+    const Mesh *mesh;
+    const Material *material;
+    glm::mat4 model;
+};
+
+struct FrameContext
+{
+    glm::mat4 view_projection;
+    glm::vec3 camera_pos;
+    glm::vec3 light_pos;
+    glm::vec3 light_color = {1.0f, 1.0f, 1.0f};
+    float time = 0.0f;
+};
+
 class Renderer
 {
   public:
-    Renderer() {};
-    ~Renderer() {};
+    Renderer();
+    ~Renderer();
 
-    int
-    add(const engine::Mesh &mesh,
-        const engine::Shader &shader,
-        const glm::mat4 &model,
-        const glm::mat4 &normal);
-    int
-    add(const engine::Mesh &mesh,
-        const engine::Shader &shader,
-        const std::vector<glm::mat4> &models,
-        const std::vector<glm::mat4> &normals);
+    Renderer(const Renderer &) = delete;
+    Renderer &operator=(const Renderer &) = delete;
 
-    void
-    set_uniforms(int object_id, const std::vector<std::function<void(const Shader &)>> &uniforms);
-
-    void draw();
+    void submit(const Mesh &mesh, const Material &material, const glm::mat4 &model);
+    void draw(const FrameContext &context);
 
   private:
-    std::vector<Object> objects;
+    std::vector<RenderRequest> requests;
+    std::vector<glm::mat4> models;
+    unsigned int instance_vbo = 0;
+
+    void sort_requests();
+    void draw_batch(const RenderRequest &req, const FrameContext &context);
 };
 } // namespace engine

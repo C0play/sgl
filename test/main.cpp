@@ -23,28 +23,23 @@ int main()
     engine::Shader cubes_shader("test/cube.vert", "test/cube.frag");
     engine::Shader light_shader("test/cube.vert", "test/white.frag");
 
+    engine::Material cube_material{.shader = &cubes_shader, .color = {0.51f, 0.35f, 1.0f}};
+    engine::Material light_material{.shader = &light_shader, .color = {1.0f, 1.0f, 1.0f}};
+
+    engine::Mesh cube = engine::shape::make_cube();
+
     engine::Camera::InitialState st = {.pos = glm::vec3(0.0f, 0.0f, 20.0f), .yaw = 0, .pitch = 0};
     engine::Camera camera(st, 60.0, 4.0, 45.0, 0.1, 100.0);
 
     engine::Renderer renderer;
-    int light_id =
-        renderer.add(engine::shape::cube, light_shader, glm::mat4(1.0f), glm::mat4(1.0f));
 
-    std::vector<glm::mat4> model_matrices = {
-        glm::translate(glm::mat4(1.0f), glm::vec3(3.0f)),
-        glm::translate(glm::mat4(1.0f), glm::vec3(-3.0f, -3.0f, 0)),
-        glm::translate(glm::mat4(1.0f), glm::vec3(6.0f)),
-        glm::translate(glm::mat4(1.0f), glm::vec3(-6.0f)),
+    const glm::vec3 light_pos(0.0f, 0.0f, 0.0f);
+    const std::vector<glm::vec3> cube_positions = {
+        {3.0f, 3.0f, 3.0f},
+        {-3.0f, -3.0f, 0.0f},
+        {6.0f, 6.0f, 6.0f},
+        {-6.0f, -6.0f, -6.0f},
     };
-    // glm::mat3(glm::transpose(glm::inverse()))
-
-    std::vector<glm::mat4> normal_matrices;
-    for (const auto &mat : model_matrices)
-    {
-        normal_matrices.push_back(glm::transpose(glm::inverse(mat)));
-    }
-
-    int cubes_id = renderer.add(engine::shape::cube, cubes_shader, model_matrices, normal_matrices);
 
     double last_time = glfwGetTime();
     while (not window.should_close() and not window.input().down(GLFW_KEY_ESCAPE))
@@ -59,26 +54,19 @@ int main()
         glClearColor(0.1f, 0.1f, 0.15f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-        const glm::mat4 vp = camera.get_perspective(window.get_aspect()) * camera.get_view();
+        renderer.submit(cube, light_material, glm::translate(glm::mat4(1.0f), light_pos));
+        for (const glm::vec3 &pos : cube_positions)
+        {
+            renderer.submit(cube, cube_material, glm::translate(glm::mat4(1.0f), pos));
+        }
 
-        renderer.set_uniforms(
-            cubes_id,
-            {
-                [&dt](const engine::Shader &sh) { sh.set_float(0, dt); },
-                [&vp](const engine::Shader &sh) { sh.set_mat4(1, vp); },
-                [](const engine::Shader &sh) { sh.set_vec3(10, glm::vec3(0)); },
-                [](const engine::Shader &sh) { sh.set_vec3(11, glm::vec3(1)); },
-                [](const engine::Shader &sh) { sh.set_vec3(11, glm::vec3(1)); },
-            }
-        );
-        renderer.set_uniforms(
-            light_id,
-            {
-                [&dt](const engine::Shader &sh) { sh.set_float(0, dt); },
-                [&vp](const engine::Shader &sh) { sh.set_mat4(1, vp); },
-            }
-        );
-        renderer.draw();
+        renderer.draw({
+            .view_projection = camera.get_perspective(window.get_aspect()) * camera.get_view(),
+            .camera_pos = glm::vec3(camera.get_model()[3]),
+            .light_pos = light_pos,
+            .light_color = {1.0f, 1.0f, 1.0f},
+            .time = (float)now,
+        });
 
         window.swap_buffers();
     }

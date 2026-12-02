@@ -1,89 +1,106 @@
 #include "Mesh.hpp"
-#include "Vertex.hpp"
 
-#include <algorithm>
+#include "glad/gl.h"
 #include <cstddef>
-#include <glm/gtc/type_ptr.hpp>
-#include <stdexcept>
 #include <utility>
 #include <vector>
 
-template <typename T>
-void copy_data(
-    size_t offset, size_t stride, const std::vector<T> &source, std::vector<float> &destination
-)
-{
-    for (const T &v : source)
-    {
-        std::copy(glm::value_ptr(v), glm::value_ptr(v) + T::length(), destination.begin() + offset);
-        offset += stride;
-    }
-}
+#include "renderer/Constants.hpp"
 
 namespace engine
 {
-Mesh::Mesh(
-    const std::vector<glm::vec3> &vert_cords,
-    std::vector<unsigned int> indices,
-    const std::vector<glm::vec2> &tex_cords,
-    const std::vector<glm::vec3> &normals
-)
-    : indices(std::move(indices))
+
+Mesh::Mesh(const std::vector<Vertex> &vertices, const std::vector<unsigned int> &indices)
 {
-    set_attributes(vert_cords, tex_cords, normals);
+    indices_count = indices.size();
+
+    glGenVertexArrays(1, &vao);
+    glGenBuffers(1, &vbo);
+    glGenBuffers(1, &ebo);
+
+    glBindVertexArray(vao);
+    glBindBuffer(GL_ARRAY_BUFFER, vbo);
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ebo);
+
+    glBufferData(
+        GL_ARRAY_BUFFER,
+        vertices.size() * sizeof(Vertex),
+        vertices.data(),
+        GL_STATIC_DRAW
+    );
+
+    glBufferData(
+        GL_ELEMENT_ARRAY_BUFFER,
+        indices.size() * sizeof(unsigned int),
+        indices.data(),
+        GL_STATIC_DRAW
+    );
+
+    glVertexAttribPointer(
+        attrib::POSITION,
+        3,
+        GL_FLOAT,
+        GL_FALSE,
+        sizeof(Vertex),
+        (void *)offsetof(Vertex, pos)
+    );
+    glVertexAttribPointer(
+        attrib::NORMAL,
+        3,
+        GL_FLOAT,
+        GL_FALSE,
+        sizeof(Vertex),
+        (void *)offsetof(Vertex, nrm)
+    );
+    glVertexAttribPointer(
+        attrib::TEX_COORD,
+        2,
+        GL_FLOAT,
+        GL_FALSE,
+        sizeof(Vertex),
+        (void *)offsetof(Vertex, tex)
+    );
+
+    glEnableVertexAttribArray(attrib::POSITION);
+    glEnableVertexAttribArray(attrib::NORMAL);
+    glEnableVertexAttribArray(attrib::TEX_COORD);
+
+    glBindVertexArray(0);
 }
 
-const std::vector<VertexAttribute> &Mesh::get_attributes() const { return attributes; }
-
-const std::vector<float> &Mesh::get_vertex_data() const { return vertex_data; }
-
-const std::vector<unsigned int> &Mesh::get_index_data() const { return indices; }
-
-void Mesh::set_attributes(
-    const std::vector<glm::vec3> &vert_cords,
-    const std::vector<glm::vec2> &tex_cords,
-    const std::vector<glm::vec3> &normals
-)
+Mesh::~Mesh()
 {
-    attributes.reserve(ConfiguredAttributes);
-
-    size_t stride = 0;
-    if (!vert_cords.empty())
-    {
-        stride += vertex_bytes;
-    }
-    if (!tex_cords.empty())
-    {
-        stride += texture_bytes;
-        if (tex_cords.size() != vert_cords.size())
-            throw std::invalid_argument("All attribute vectors must be the same size.");
-    }
-    if (!normals.empty())
-    {
-        stride += normal_bytes;
-        if (normals.size() != vert_cords.size())
-            throw std::invalid_argument("All attribute vectors must be the same size.");
-    }
-
-    size_t vertex_count = vert_cords.size();
-    vertex_data.resize((stride / sizeof(float)) * vertex_count);
-
-    size_t offset = 0;
-    add_attribute(PositionAttribute, vert_cords, stride, offset);
-    add_attribute(TextureAttribute, tex_cords, stride, offset);
-    add_attribute(NormalAttribute, normals, stride, offset);
+    glDeleteVertexArrays(1, &vao);
+    glDeleteBuffers(1, &vbo);
+    glDeleteBuffers(1, &ebo);
 }
 
-template <typename T>
-void Mesh::add_attribute(
-    const Constatns &desc, const std::vector<T> &src, size_t stride, size_t &offset
-)
+Mesh::Mesh(Mesh &&other)
+    : vbo(std::exchange(other.vbo, 0)), ebo(std::exchange(other.ebo, 0)),
+      vao(std::exchange(other.vao, 0)), indices_count(std::exchange(other.indices_count, 0))
 {
-    if (src.empty())
-        return;
-
-    attributes.emplace_back(desc, stride, offset);
-    copy_data(offset / sizeof(float), stride / sizeof(float), src, vertex_data);
-    offset += sizeof(T);
 }
+
+Mesh &Mesh::operator=(Mesh &&other)
+{
+    if (this != &other)
+    {
+        glDeleteVertexArrays(1, &vao);
+        glDeleteBuffers(1, &vbo);
+        glDeleteBuffers(1, &ebo);
+
+        vbo = std::exchange(other.vbo, 0);
+        ebo = std::exchange(other.ebo, 0);
+        vao = std::exchange(other.vao, 0);
+        indices_count = std::exchange(other.indices_count, 0);
+    }
+    return *this;
+}
+
+void Mesh::bind() const { glBindVertexArray(vao); }
+
+void Mesh::unbind() const { glBindVertexArray(0); }
+
+size_t Mesh::get_indices_count() const { return indices_count; }
+
 } // namespace engine
