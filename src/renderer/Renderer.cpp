@@ -65,9 +65,11 @@ namespace engine
 Renderer::Renderer() { glGenBuffers(1, &instance_vbo); }
 Renderer::~Renderer() { glDeleteBuffers(1, &instance_vbo); }
 
-void Renderer::submit(const Mesh &mesh, const Material &material, const glm::mat4 &model)
+void Renderer::submit(
+    const Mesh &mesh, const Material &material, const Shader &shader, const glm::mat4 &model
+)
 {
-    requests.push_back({.mesh = &mesh, .material = &material, .model = model});
+    requests.push_back({.mesh = &mesh, .shader = &shader, .material = &material, .model = model});
 }
 
 void Renderer::draw(const FrameContext &context)
@@ -81,7 +83,7 @@ void Renderer::draw(const FrameContext &context)
 
     for (RenderRequest &req : requests)
     {
-        if (not(req.mesh == prev->mesh and req.material == prev->material))
+        if (not(req.mesh == prev->mesh and req.shader == prev->shader))
         {
             draw_batch(*prev, context);
             instances.clear();
@@ -102,8 +104,7 @@ void Renderer::draw(const FrameContext &context)
 void Renderer::sort_requests()
 {
     std::sort(requests.begin(), requests.end(), [](const RenderRequest &a, const RenderRequest &b) {
-        return std::tie(a.material->shader, a.material, a.mesh) <
-               std::tie(b.material->shader, b.material, b.mesh);
+        return std::tie(a.shader, a.mesh) < std::tie(b.shader, b.mesh);
     });
 }
 
@@ -135,12 +136,12 @@ void Renderer::draw_batch(const RenderRequest &req, const FrameContext &context)
         offsetof(InstanceData, shininess)
     );
 
-    req.material->shader->use();
-    req.material->shader->set_float(0, context.time);
-    req.material->shader->set_mat4(1, context.view_projection);
-    req.material->shader->set_vec3(10, context.camera_pos);
-    req.material->shader->set_int(11, context.lights.size());
-    req.material->shader->set_vec3(12, flatten_lights(context.lights));
+    req.shader->use();
+    req.shader->set_float(0, context.time);
+    req.shader->set_mat4(1, context.view_projection);
+    req.shader->set_vec3(10, context.camera_pos);
+    req.shader->set_int(11, context.lights.size());
+    req.shader->set_vec3(12, flatten_lights(context.lights));
 
     glDrawElementsInstanced(
         GL_TRIANGLES,

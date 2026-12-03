@@ -16,14 +16,14 @@ struct Light
 
 struct Material
 {
-    const Shader *shader;
-    glm::vec3 color = {1.0f, 1.0f, 1.0f};
+    glm::vec3 color;
     float shininess = 0.3f;
 };
 
 struct RenderRequest
 {
     const Mesh *mesh;
+    const Shader *shader;
     const Material *material;
     glm::mat4 model;
 };
@@ -53,7 +53,9 @@ class Renderer
     Renderer(const Renderer &) = delete;
     Renderer &operator=(const Renderer &) = delete;
 
-    void submit(const Mesh &mesh, const Material &material, const glm::mat4 &model);
+    void submit(
+        const Mesh &mesh, const Material &material, const Shader &shader, const glm::mat4 &model
+    );
     void draw(const FrameContext &context);
 
   private:

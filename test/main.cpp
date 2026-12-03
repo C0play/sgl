@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <cstdlib>
 #include <glm/ext/matrix_clip_space.hpp>
 #include <glm/ext/matrix_float4x4.hpp>
@@ -13,6 +14,14 @@
 #include "renderer/shapes/Shapes.hpp"
 #include "window/Window.hpp"
 
+struct Object
+{
+    const engine::Mesh &mesh;
+    const engine::Shader &shader;
+    const engine::Material &material;
+    glm::mat4 model;
+};
+
 int main()
 {
     // const int width = 1920;
@@ -24,22 +33,33 @@ int main()
     engine::Window window(width, height, "test");
     glEnable(GL_DEPTH_TEST);
 
-    engine::Shader cubes_shader("test/cube.vert", "test/cube.frag");
-    engine::Shader light_shader("test/cube.vert", "test/light.frag");
-
-    engine::Material cube_material{.shader = &cubes_shader, .color = {0.51f, 0.35f, 1.0f}};
-    engine::Material light_material{.shader = &light_shader, .color = {1.0f, 1.0f, 1.0f}};
-
-    engine::Mesh cube = engine::shape::make_cube();
-    engine::Mesh sphere = engine::shape::make_sphere(32, 64);
-
-    engine::Camera::InitialState st = {.pos = glm::vec3(0.0f, 0.0f, 20.0f), .yaw = 0, .pitch = 0};
-    engine::Camera camera(st, 60.0, 7.0, 45.0, 0.1, 100.0);
+    engine::Camera camera(
+        {.pos = glm::vec3(0.0f, 0.0f, 20.0f), .yaw = 0, .pitch = 0},
+        60.0,
+        7.0,
+        45.0,
+        0.1,
+        100.0
+    );
 
     engine::Renderer renderer;
 
+    engine::Shader cubes_shader("test/cube.vert", "test/cube.frag");
+    engine::Shader light_shader("test/cube.vert", "test/light.frag");
+
+    std::vector<engine::Material> cube_material = {
+        {.color = {0.51f, 0.35f, 1.0f}},
+        {.color = {0.61f, 0.35f, 0.9f}},
+        {.color = {0.51f, 0.15f, 1.0f}},
+        {.color = {0.51f, 0.44f, 0.4f}},
+    };
+    engine::Material light_material{.color = {1.0f, 1.0f, 1.0f}};
+
+    engine::Mesh cube_mesh = engine::shape::make_cube();
+    engine::Mesh light_mesh = engine::shape::make_sphere(32, 64);
+
     std::vector<engine::Light> lights = {
-        {{0.0f, 0.0f, 0.0f}, {1.0f, 1.0f, 1.0f}},
+        {{0.0f, 0.0f, 0.0f}, light_material.color},
     };
     std::vector<glm::vec3> cube_positions =
         {{3.0f, 3.0f, 3.0f}, {-3.0f, -3.0f, 0.0f}, {6.0f, 6.0f, 6.0f}, {-6.0f, -6.0f, -6.0f}};
@@ -50,6 +70,18 @@ int main()
         (float)rand() / (float)RAND_MAX,
     };
     const glm::vec3 axis_0 = glm::normalize(glm::cross(cube_positions[0], rand_vec));
+
+    std::vector<Object> objects;
+
+    for (int i = 0; i < std::min(cube_material.size(), cube_positions.size()); i++)
+    {
+        objects.push_back({
+            .mesh = cube_mesh,
+            .shader = cubes_shader,
+            .material = cube_material[i],
+            .model = glm::translate(glm::mat4(1.0f), cube_positions[i]),
+        });
+    }
 
     double last_time = glfwGetTime();
     while (not window.should_close() and not window.input().down(GLFW_KEY_ESCAPE))
@@ -63,13 +95,19 @@ int main()
 
         for (auto &[pos, color] : lights)
         {
-            renderer.submit(sphere, light_material, glm::translate(glm::mat4(1.0f), pos));
+            renderer.submit(
+                light_mesh,
+                light_material,
+                light_shader,
+                glm::translate(glm::mat4(1.0f), pos)
+            );
         }
 
-        for (glm::vec3 &pos : cube_positions)
+        for (auto &object : objects)
         {
-            pos = glm::mat3(glm::rotate(glm::mat4(1.0f), glm::radians(30.0f * dt), axis_0)) * pos;
-            renderer.submit(sphere, cube_material, glm::translate(glm::mat4(1.0f), pos));
+            object.model =
+                glm::rotate(glm::mat4(1.0f), glm::radians(30.0f * dt), axis_0) * object.model;
+            renderer.submit(object.mesh, object.material, object.shader, object.model);
         }
 
         glClearColor(0.1f, 0.1f, 0.15f, 1.0f);
