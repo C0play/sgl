@@ -28,7 +28,7 @@ vec3 calculate_light(vec3 pos, vec3 color, vec3 normal) {
     float spec = pow(max(dot(eye_dir, reflected_light), 0.0), 16);
     vec3 specular = vMatShininess * spec * color;
 
-    return (ambient + diffused + specular) * vMatColor;
+    return (ambient + diffused + specular) * vMatColor * (1 / pow(length(pos - vPos), 0.05));
 }
 
 void main()
