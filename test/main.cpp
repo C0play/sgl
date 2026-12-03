@@ -1,6 +1,9 @@
+#include <cstdlib>
 #include <glm/ext/matrix_clip_space.hpp>
 #include <glm/ext/matrix_float4x4.hpp>
 #include <glm/ext/matrix_transform.hpp>
+#include <glm/ext/vector_float3.hpp>
+#include <glm/trigonometric.hpp>
 #include <vector>
 
 #include "camera/Camera.hpp"
@@ -33,15 +36,22 @@ int main()
 
     engine::Renderer renderer;
 
-    const std::vector<engine::Light> lights = {
-        {{6.0f, 6.0f, 6.0f}, {1.0f, 0.5f, 0.5f}},
-        {{-6.0f, -6.0f, -6.0f}, {0.5f, 0.5f, 1.0f}},
+    std::vector<engine::Light> lights = {
+        {{6.0f, 6.0f, 6.0f}, {1.0f, 1.0f, 1.0f}},
+        {{-6.0f, -6.0f, -6.0f}, {1.0f, 1.0f, 1.0f}},
     };
-    const std::vector<glm::vec3> cube_positions = {
+    std::vector<glm::vec3> cube_positions = {
         {3.0f, 3.0f, 3.0f},
         {-3.0f, -3.0f, 0.0f},
         {0.0f, 0.0f, 0.0f},
     };
+
+    const glm::vec3 rand_vec = {
+        (float)rand() / (float)RAND_MAX,
+        (float)rand() / (float)RAND_MAX,
+        (float)rand() / (float)RAND_MAX,
+    };
+    const glm::vec3 axis_0 = glm::normalize(glm::cross(lights[0].pos, rand_vec));
 
     double last_time = glfwGetTime();
     while (not window.should_close() and not window.input().down(GLFW_KEY_ESCAPE))
@@ -53,17 +63,19 @@ int main()
         window.poll_events();
         camera.update(window.input(), dt);
 
-        glClearColor(0.1f, 0.1f, 0.15f, 1.0f);
-        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-
-        for (const auto &[pos, color] : lights)
+        for (auto &[pos, color] : lights)
         {
+            pos = glm::mat3(glm::rotate(glm::mat4(1.0f), glm::radians(30.0f * dt), axis_0)) * pos;
             renderer.submit(cube, light_material, glm::translate(glm::mat4(1.0f), pos));
         }
-        for (const glm::vec3 &pos : cube_positions)
+
+        for (glm::vec3 &pos : cube_positions)
         {
             renderer.submit(cube, cube_material, glm::translate(glm::mat4(1.0f), pos));
         }
+
+        glClearColor(0.1f, 0.1f, 0.15f, 1.0f);
+        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
         renderer.draw({
             .view_projection = camera.get_perspective(window.get_aspect()) * camera.get_view(),
