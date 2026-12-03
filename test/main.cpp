@@ -21,7 +21,7 @@ int main()
     glEnable(GL_DEPTH_TEST);
 
     engine::Shader cubes_shader("test/cube.vert", "test/cube.frag");
-    engine::Shader light_shader("test/cube.vert", "test/white.frag");
+    engine::Shader light_shader("test/cube.vert", "test/light.frag");
 
     engine::Material cube_material{.shader = &cubes_shader, .color = {0.51f, 0.35f, 1.0f}};
     engine::Material light_material{.shader = &light_shader, .color = {1.0f, 1.0f, 1.0f}};
@@ -33,12 +33,14 @@ int main()
 
     engine::Renderer renderer;
 
-    const glm::vec3 light_pos(0.0f, 0.0f, 0.0f);
+    const std::vector<engine::Light> lights = {
+        {{6.0f, 6.0f, 6.0f}, {1.0f, 0.5f, 0.5f}},
+        {{-6.0f, -6.0f, -6.0f}, {0.5f, 0.5f, 1.0f}},
+    };
     const std::vector<glm::vec3> cube_positions = {
         {3.0f, 3.0f, 3.0f},
         {-3.0f, -3.0f, 0.0f},
-        {6.0f, 6.0f, 6.0f},
-        {-6.0f, -6.0f, -6.0f},
+        {0.0f, 0.0f, 0.0f},
     };
 
     double last_time = glfwGetTime();
@@ -54,7 +56,10 @@ int main()
         glClearColor(0.1f, 0.1f, 0.15f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-        renderer.submit(cube, light_material, glm::translate(glm::mat4(1.0f), light_pos));
+        for (const auto &[pos, color] : lights)
+        {
+            renderer.submit(cube, light_material, glm::translate(glm::mat4(1.0f), pos));
+        }
         for (const glm::vec3 &pos : cube_positions)
         {
             renderer.submit(cube, cube_material, glm::translate(glm::mat4(1.0f), pos));
@@ -63,8 +68,7 @@ int main()
         renderer.draw({
             .view_projection = camera.get_perspective(window.get_aspect()) * camera.get_view(),
             .camera_pos = glm::vec3(camera.get_model()[3]),
-            .light_pos = light_pos,
-            .light_color = {1.0f, 1.0f, 1.0f},
+            .lights = lights,
             .time = (float)now,
         });
 

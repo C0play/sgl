@@ -8,6 +8,11 @@
 
 namespace engine
 {
+struct Light
+{
+    glm::vec3 pos;
+    glm::vec3 color;
+};
 
 struct Material
 {
@@ -27,8 +32,7 @@ struct FrameContext
 {
     glm::mat4 view_projection;
     glm::vec3 camera_pos;
-    glm::vec3 light_pos;
-    glm::vec3 light_color = {1.0f, 1.0f, 1.0f};
+    const std::vector<Light> &lights;
     float time = 0.0f;
 };
 
