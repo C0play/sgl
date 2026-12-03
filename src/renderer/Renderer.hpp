@@ -40,6 +40,8 @@ struct InstanceData
 {
     glm::mat4 model;
     glm::mat3 normal;
+    glm::vec3 color;
+    float shininess;
 };
 
 class Renderer

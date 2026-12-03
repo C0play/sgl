@@ -39,21 +39,17 @@ int main()
     engine::Renderer renderer;
 
     std::vector<engine::Light> lights = {
-        {{6.0f, 6.0f, 6.0f}, {1.0f, 1.0f, 1.0f}},
-        {{-6.0f, -6.0f, -6.0f}, {1.0f, 1.0f, 1.0f}},
+        {{0.0f, 0.0f, 0.0f}, {1.0f, 1.0f, 1.0f}},
     };
-    std::vector<glm::vec3> cube_positions = {
-        {3.0f, 3.0f, 3.0f},
-        {-3.0f, -3.0f, 0.0f},
-        {0.0f, 0.0f, 0.0f},
-    };
+    std::vector<glm::vec3> cube_positions =
+        {{3.0f, 3.0f, 3.0f}, {-3.0f, -3.0f, 0.0f}, {6.0f, 6.0f, 6.0f}, {-6.0f, -6.0f, -6.0f}};
 
     const glm::vec3 rand_vec = {
         (float)rand() / (float)RAND_MAX,
         (float)rand() / (float)RAND_MAX,
         (float)rand() / (float)RAND_MAX,
     };
-    const glm::vec3 axis_0 = glm::normalize(glm::cross(lights[0].pos, rand_vec));
+    const glm::vec3 axis_0 = glm::normalize(glm::cross(cube_positions[0], rand_vec));
 
     double last_time = glfwGetTime();
     while (not window.should_close() and not window.input().down(GLFW_KEY_ESCAPE))
@@ -67,12 +63,12 @@ int main()
 
         for (auto &[pos, color] : lights)
         {
-            pos = glm::mat3(glm::rotate(glm::mat4(1.0f), glm::radians(30.0f * dt), axis_0)) * pos;
             renderer.submit(sphere, light_material, glm::translate(glm::mat4(1.0f), pos));
         }
 
         for (glm::vec3 &pos : cube_positions)
         {
+            pos = glm::mat3(glm::rotate(glm::mat4(1.0f), glm::radians(30.0f * dt), axis_0)) * pos;
             renderer.submit(sphere, cube_material, glm::translate(glm::mat4(1.0f), pos));
         }
 

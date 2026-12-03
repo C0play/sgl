@@ -1,4 +1,5 @@
 #include <algorithm>
+#include <cstddef>
 #include <glm/ext/vector_float3.hpp>
 #include <glm/matrix.hpp>
 #include <tuple>
@@ -26,6 +27,21 @@ void set_mat_attribute(unsigned int base_loc, int dimensions, GLsizei stride, si
         );
         glVertexAttribDivisor(loc, 1);
     }
+}
+
+void set_vec_attribute(unsigned int base_loc, int dimensions, GLsizei stride, size_t base_offset)
+{
+    unsigned int loc = base_loc;
+    glEnableVertexAttribArray(loc);
+    glVertexAttribPointer(
+        loc,
+        dimensions,
+        GL_FLOAT,
+        GL_FALSE,
+        stride,
+        reinterpret_cast<void *>(base_offset)
+    );
+    glVertexAttribDivisor(loc, 1);
 }
 
 std::vector<glm::vec3> flatten_lights(const std::vector<engine::Light> &lights)
@@ -70,9 +86,12 @@ void Renderer::draw(const FrameContext &context)
             draw_batch(*prev, context);
             instances.clear();
         }
-        instances.push_back(
-            {.model = req.model, .normal = glm::mat3(glm::transpose(glm::inverse(req.model)))}
-        );
+        instances.push_back({
+            .model = req.model,
+            .normal = glm::mat3(glm::transpose(glm::inverse(req.model))),
+            .color = req.material->color,
+            .shininess = req.material->shininess,
+        });
         prev = &req;
     }
     draw_batch(*prev, context);
@@ -103,6 +122,18 @@ void Renderer::draw_batch(const RenderRequest &req, const FrameContext &context)
 
     set_mat_attribute(attrib::MODEL_MAT, 4, sizeof(InstanceData), offsetof(InstanceData, model));
     set_mat_attribute(attrib::NORMAL_MAT, 3, sizeof(InstanceData), offsetof(InstanceData, normal));
+    set_vec_attribute(
+        attrib::MATERIAL_COLOR,
+        3,
+        sizeof(InstanceData),
+        offsetof(InstanceData, color)
+    );
+    set_vec_attribute(
+        attrib::MATERIAL_SHININESS,
+        1,
+        sizeof(InstanceData),
+        offsetof(InstanceData, shininess)
+    );
 
     req.material->shader->use();
     req.material->shader->set_float(0, context.time);
