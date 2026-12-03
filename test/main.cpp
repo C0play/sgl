@@ -8,6 +8,7 @@
 
 #include "camera/Camera.hpp"
 #include "renderer/Renderer.hpp"
+#include "renderer/mesh/Mesh.hpp"
 #include "renderer/shader/Shader.hpp"
 #include "renderer/shapes/Shapes.hpp"
 #include "window/Window.hpp"
@@ -30,6 +31,7 @@ int main()
     engine::Material light_material{.shader = &light_shader, .color = {1.0f, 1.0f, 1.0f}};
 
     engine::Mesh cube = engine::shape::make_cube();
+    engine::Mesh sphere = engine::shape::make_sphere(32, 64);
 
     engine::Camera::InitialState st = {.pos = glm::vec3(0.0f, 0.0f, 20.0f), .yaw = 0, .pitch = 0};
     engine::Camera camera(st, 60.0, 7.0, 45.0, 0.1, 100.0);
@@ -66,12 +68,12 @@ int main()
         for (auto &[pos, color] : lights)
         {
             pos = glm::mat3(glm::rotate(glm::mat4(1.0f), glm::radians(30.0f * dt), axis_0)) * pos;
-            renderer.submit(cube, light_material, glm::translate(glm::mat4(1.0f), pos));
+            renderer.submit(sphere, light_material, glm::translate(glm::mat4(1.0f), pos));
         }
 
         for (glm::vec3 &pos : cube_positions)
         {
-            renderer.submit(cube, cube_material, glm::translate(glm::mat4(1.0f), pos));
+            renderer.submit(sphere, cube_material, glm::translate(glm::mat4(1.0f), pos));
         }
 
         glClearColor(0.1f, 0.1f, 0.15f, 1.0f);
