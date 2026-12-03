@@ -1,6 +1,8 @@
 #include <algorithm>
+#include <glm/ext/vector_float3.hpp>
 #include <glm/matrix.hpp>
 #include <tuple>
+#include <vector>
 
 #include "Constants.hpp"
 #include "Renderer.hpp"
@@ -24,6 +26,19 @@ void set_mat_attribute(unsigned int base_loc, int dimensions, GLsizei stride, si
         );
         glVertexAttribDivisor(loc, 1);
     }
+}
+
+std::vector<glm::vec3> flatten_lights(const std::vector<engine::Light> &lights)
+{
+    std::vector<glm::vec3> flattened;
+    flattened.reserve(2 * lights.size());
+
+    for (const auto &light : lights)
+    {
+        flattened.push_back(light.pos);
+        flattened.push_back(light.color);
+    }
+    return flattened;
 }
 
 } // namespace
@@ -92,9 +107,9 @@ void Renderer::draw_batch(const RenderRequest &req, const FrameContext &context)
     req.material->shader->use();
     req.material->shader->set_float(0, context.time);
     req.material->shader->set_mat4(1, context.view_projection);
-    req.material->shader->set_vec3(10, context.light_pos);
-    req.material->shader->set_vec3(11, context.light_color);
-    req.material->shader->set_vec3(12, context.camera_pos);
+    req.material->shader->set_vec3(10, context.camera_pos);
+    req.material->shader->set_int(11, context.lights.size());
+    req.material->shader->set_vec3(12, flatten_lights(context.lights));
 
     glDrawElementsInstanced(
         GL_TRIANGLES,

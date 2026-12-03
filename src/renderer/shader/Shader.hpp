@@ -4,6 +4,7 @@
 #include <glm/ext/matrix_float4x4.hpp>
 #include <string>
 #include <unordered_set>
+#include <vector>
 
 namespace engine
 {
@@ -14,8 +15,10 @@ class Shader
     ~Shader();
 
     void set_mat4(unsigned int location, const glm::mat4 &M) const;
+    void set_int(unsigned int location, int val) const;
     void set_float(unsigned int location, float val) const;
     void set_vec3(unsigned int location, const glm::vec3 &v) const;
+    void set_vec3(unsigned int location, const std::vector<glm::vec3> &data) const;
     // TODO: add uniform setters
 
     void use() const;

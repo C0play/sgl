@@ -12,6 +12,7 @@ layout(location = 1) uniform mat4 uViewProjectionMatrix;
 
 out vec3 vPos;
 out vec3 vNormal;
+flat out int vInstanceID;
 
 void main()
 {
@@ -20,4 +21,5 @@ void main()
 
     vPos = vec3(world);
     vNormal = mat3(aNormalMat) * aNormal;
+    vInstanceID = gl_InstanceID;
 }

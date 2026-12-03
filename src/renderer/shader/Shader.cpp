@@ -80,6 +80,13 @@ void Shader::set_mat4(unsigned int location, const glm::mat4 &M) const
     glProgramUniformMatrix4fv(program_id, location, 1, GL_FALSE, glm::value_ptr(M));
 }
 
+void Shader::set_int(unsigned int location, int val) const
+{
+    if (!active_uniforms.contains(location))
+        return;
+    glProgramUniform1i(program_id, location, val);
+}
+
 void Shader::set_float(unsigned int location, float val) const
 {
     if (!active_uniforms.contains(location))
@@ -92,6 +99,19 @@ void Shader::set_vec3(unsigned int location, const glm::vec3 &v) const
     if (!active_uniforms.contains(location))
         return;
     glProgramUniform3fv(program_id, location, 1, glm::value_ptr(v));
+}
+
+void Shader::set_vec3(unsigned int location, const std::vector<glm::vec3> &data) const
+{
+    if (!active_uniforms.contains(location))
+        return;
+
+    glProgramUniform3fv(
+        program_id,
+        location,
+        data.size(),
+        reinterpret_cast<const float *>(data.data())
+    );
 }
 
 void Shader::cache_active_uniforms()
