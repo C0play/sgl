@@ -1,0 +1,7 @@
+CompileFlags:
+  Add:
+    - -I/absolute/path/to/sgl/libs
+    - -I/absolute/path/to/sgl/src
+    - -I/absolute/path/to/sgl/test
+    - -std=c++23
+    - -DGLFW_INCLUDE_NONE
