@@ -22,6 +22,8 @@ struct Object
     glm::mat4 model;
 };
 
+glm::vec3 rand_vec();
+
 int main()
 {
     // const int width = 1920;
@@ -34,18 +36,18 @@ int main()
     glEnable(GL_DEPTH_TEST);
 
     engine::Camera camera(
-        {.pos = glm::vec3(0.0f, 0.0f, 20.0f), .yaw = 0, .pitch = 0},
+        {.pos = glm::vec3(0.0f, 0.0f, 140.0f), .yaw = 0.0, .pitch = 0.0},
         60.0,
-        7.0,
+        15.0,
         45.0,
         0.1,
-        100.0
+        10000.0
     );
 
     engine::Renderer renderer;
 
-    engine::Shader cubes_shader("test/cube.vert", "test/cube.frag");
-    engine::Shader light_shader("test/cube.vert", "test/light.frag");
+    engine::Shader default_shader("test/default.vert", "test/default.frag");
+    engine::Shader light_shader("test/default.vert", "test/light.frag");
 
     std::vector<engine::Material> cube_material = {
         {.color = {0.51f, 0.35f, 1.0f}},
@@ -55,31 +57,38 @@ int main()
     };
     engine::Material light_material{.color = {1.0f, 1.0f, 1.0f}};
 
-    engine::Mesh cube_mesh = engine::shape::make_cube();
-    engine::Mesh light_mesh = engine::shape::make_sphere(32, 64);
+    engine::Mesh cube = engine::shape::make_cube();
+    engine::Mesh sphere = engine::shape::make_sphere(32, 64);
 
     std::vector<engine::Light> lights = {
         {{0.0f, 0.0f, 0.0f}, light_material.color},
     };
-    std::vector<glm::vec3> cube_positions =
-        {{3.0f, 3.0f, 3.0f}, {-3.0f, -3.0f, 0.0f}, {6.0f, 6.0f, 6.0f}, {-6.0f, -6.0f, -6.0f}};
-
-    const glm::vec3 rand_vec = {
-        (float)rand() / (float)RAND_MAX,
-        (float)rand() / (float)RAND_MAX,
-        (float)rand() / (float)RAND_MAX,
+    float d = 15.0f;
+    std::vector<glm::vec3> cube_positions = {
+        {d, d, d},
+        {-d, -d, -d},
+        {2.0f * d, 2.0f * d, 2.0f * d},
+        {-2.0f * d, -2.0f * d, -2.0f * d}
     };
-    const glm::vec3 axis_0 = glm::normalize(glm::cross(cube_positions[0], rand_vec));
+
+    std::vector<glm::vec3> axis;
+    for (auto &pos : cube_positions)
+    {
+        axis.push_back(glm::normalize(glm::cross(pos, rand_vec())));
+    }
 
     std::vector<Object> objects;
 
     for (int i = 0; i < std::min(cube_material.size(), cube_positions.size()); i++)
     {
         objects.push_back({
-            .mesh = cube_mesh,
-            .shader = cubes_shader,
+            .mesh = sphere,
+            .shader = default_shader,
             .material = cube_material[i],
-            .model = glm::translate(glm::mat4(1.0f), cube_positions[i]),
+            .model = glm::translate(
+                glm::scale(glm::mat4(1.0f), glm::vec3(pow(d, 0.40))),
+                cube_positions[i]
+            ),
         });
     }
 
@@ -96,17 +105,18 @@ int main()
         for (auto &[pos, color] : lights)
         {
             renderer.submit(
-                light_mesh,
+                sphere,
                 light_material,
                 light_shader,
-                glm::translate(glm::mat4(1.0f), pos)
+                glm::translate(glm::scale(glm::mat4(1.0f), glm::vec3(d)), pos)
             );
         }
 
+        int i = -1;
         for (auto &object : objects)
         {
             object.model =
-                glm::rotate(glm::mat4(1.0f), glm::radians(30.0f * dt), axis_0) * object.model;
+                glm::rotate(glm::mat4(1.0f), glm::radians(30.0f * dt), axis[++i]) * object.model;
             renderer.submit(object.mesh, object.material, object.shader, object.model);
         }
 
@@ -124,4 +134,13 @@ int main()
     }
 
     return 0;
+}
+
+glm::vec3 rand_vec()
+{
+    return glm::vec3(
+        (float)rand() / (float)RAND_MAX,
+        (float)rand() / (float)RAND_MAX,
+        (float)rand() / (float)RAND_MAX
+    );
 }
