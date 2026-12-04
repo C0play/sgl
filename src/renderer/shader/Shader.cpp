@@ -3,6 +3,7 @@
 
 #include <fstream>
 #include <glm/gtc/type_ptr.hpp>
+#include <iostream>
 #include <sstream>
 #include <string>
 #include <utility>
@@ -104,6 +105,14 @@ void Shader::set_vec3(const std::string &name, const glm::vec3 &v) const
     glProgramUniform3fv(program_id, it->second, 1, glm::value_ptr(v));
 }
 
+void Shader::set_vec4(const std::string &name, const glm::vec4 &v) const
+{
+    auto it = uniforms.find(name);
+    if (it == uniforms.end())
+        return;
+    glProgramUniform4fv(program_id, it->second, 1, glm::value_ptr(v));
+}
+
 void Shader::set_vec3(const std::string &name, const std::vector<glm::vec3> &data) const
 {
     auto it = uniforms.find(name);
@@ -138,7 +147,6 @@ void Shader::cache_active_uniforms()
 
         if (name.ends_with("[0]"))
             name.resize(name.size() - 3);
-
         uniforms.emplace(std::move(name), static_cast<unsigned int>(values[1]));
     }
 }

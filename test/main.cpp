@@ -55,18 +55,23 @@ int main()
         // {.color = {0.61f, 0.35f, 0.9f}},
         // {.color = {0.51f, 0.15f, 1.0f}},
         // {.color = {0.51f, 0.44f, 0.4f}},
-        {.color = {0, 0.54, 1}},
-        {.color = {0, 0.54, 1}},
-        {.color = {0, 0.54, 1}},
-        {.color = {0, 0.54, 1}},
+        {.color = {0, 0.54, 1, 1}},
+        {.color = {0, 0.54, 1, 1}},
+        {.color = {0, 0.54, 1, 1}},
+        {.color = {0, 0.54, 1, 1}},
     };
-    engine::Material light_material{.color = {1.0f, 1.0f, 1.0f}};
+    engine::Material light_material{.color = {1.0f, 1.0f, 1.0f, 1}};
 
     engine::Mesh cube = engine::shape::make_cube();
     engine::Mesh sphere = engine::shape::make_sphere(32, 64);
 
     std::vector<engine::Light> lights = {
-        {{0.0f, 0.0f, 0.0f}, light_material.color},
+        {
+            .pos = {0.0f, 0.0f, 0.0f, 1.0f},
+            .color = light_material.color,
+            .linear = 0.007,
+            .quadratic = 0.0002,
+        },
     };
     const float D = 25.0f;
     std::vector<glm::vec3> cube_positions = {
@@ -107,13 +112,13 @@ int main()
         window.poll_events();
         camera.update(window.input(), dt);
 
-        for (auto &[pos, color] : lights)
+        for (auto &[pos, colo, linear, quadratic] : lights)
         {
             renderer.submit(
                 sphere,
                 light_material,
                 light_shader,
-                glm::translate(glm::scale(glm::mat4(1.0f), glm::vec3(D)), pos)
+                glm::translate(glm::scale(glm::mat4(1.0f), glm::vec3(D)), glm::vec3(pos))
             );
         }
 

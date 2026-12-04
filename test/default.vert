@@ -14,7 +14,6 @@ uniform mat4 uViewProjectionMatrix;
 
 out vec3 vPos;
 out vec3 vNormal;
-flat out int vInstanceID;
 out vec3 vMatColor;
 out float vMatShininess;
 
@@ -25,7 +24,6 @@ void main()
 
     vPos = vec3(world);
     vNormal = aNormalMat * aNormal;
-    vInstanceID = gl_InstanceID;
     vMatColor = aMaterialColor;
     vMatShininess = aMaterialShininess;
 }

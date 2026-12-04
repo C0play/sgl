@@ -10,13 +10,15 @@ namespace engine
 {
 struct Light
 {
-    glm::vec3 pos;
-    glm::vec3 color;
+    glm::vec4 pos;
+    glm::vec4 color;
+    float linear;
+    float quadratic;
 };
 
 struct Material
 {
-    glm::vec3 color;
+    glm::vec4 color;
     float shininess = 0.3f;
 };
 
@@ -30,8 +32,8 @@ struct RenderRequest
 
 struct FrameContext
 {
-    glm::mat4 view_projection;
-    glm::vec3 camera_pos;
+    const glm::mat4 &view_projection;
+    const glm::vec3 &camera_pos;
     const std::vector<Light> &lights;
     float time = 0.0f;
 };
@@ -40,7 +42,7 @@ struct InstanceData
 {
     glm::mat4 model;
     glm::mat3 normal;
-    glm::vec3 color;
+    glm::vec4 color;
     float shininess;
 };
 

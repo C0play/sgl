@@ -44,19 +44,19 @@ void set_vec_attribute(unsigned int base_loc, int dimensions, GLsizei stride, si
     glVertexAttribDivisor(loc, 1);
 }
 
-std::vector<glm::vec3> flatten_lights(const std::vector<engine::Light> &lights)
+void set_lights(const std::vector<engine::Light> &lights, const engine::Shader *shader)
 {
-    std::vector<glm::vec3> flattened;
-    flattened.reserve(2 * lights.size());
-
-    for (const auto &light : lights)
+    int i = 0;
+    for (const engine::Light &light : lights)
     {
-        flattened.push_back(light.pos);
-        flattened.push_back(light.color);
+        std::string pref = "uLights[" + std::to_string(i) + "].";
+        shader->set_vec4(pref + "pos", light.pos);
+        shader->set_vec4(pref + "color", light.color);
+        shader->set_float(pref + "linear", light.linear);
+        shader->set_float(pref + "quadratic", light.quadratic);
+        i++;
     }
-    return flattened;
 }
-
 } // namespace
 
 namespace engine
@@ -141,7 +141,7 @@ void Renderer::draw_batch(const RenderRequest &req, const FrameContext &context)
     req.shader->set_mat4("uViewProjectionMatrix", context.view_projection);
     req.shader->set_vec3("uCameraPos", context.camera_pos);
     req.shader->set_int("uLightCount", context.lights.size());
-    req.shader->set_vec3("uLights", flatten_lights(context.lights));
+    set_lights(context.lights, req.shader);
 
     glDrawElementsInstanced(
         GL_TRIANGLES,

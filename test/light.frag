@@ -3,13 +3,11 @@
 
 #define MAX_LIGHTS 16
 
-flat in int vInstanceID;
-
-layout(location = 12) uniform vec3 uLights[MAX_LIGHTS * 2];
+in vec3 vMatColor;
 
 out vec4 FragColor;
 
 void main()
 {
-    FragColor = vec4(uLights[vInstanceID * 2 + 1], 1.0);
+    FragColor = vec4(vMatColor, 1.0);
 }

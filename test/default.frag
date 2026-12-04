@@ -3,6 +3,13 @@
 
 #define MAX_LIGHTS 16
 
+struct Light {
+    vec4 pos;
+    vec4 color;
+    float linear;
+    float quadratic;
+};
+
 in vec3 vPos;
 in vec3 vNormal;
 in vec3 vMatColor;
@@ -10,25 +17,25 @@ in float vMatShininess;
 
 uniform vec3 uCameraPos;
 uniform int uLightCount;
-uniform vec3 uLights[MAX_LIGHTS * 2];
+uniform Light uLights[MAX_LIGHTS];
 
 out vec4 FragColor;
 
-vec3 calculate_light(vec3 pos, vec3 color, vec3 normal) {
-    float distance = length(pos - vPos);
-    vec3 light_dir = normalize(pos - vPos);
+vec3 calculate_light(Light light, vec3 normal) {
+    float distance = length(vec3(light.pos) - vPos);
+    vec3 light_dir = normalize(vec3(light.pos) - vPos);
 
     float ambient_strength = 0.2;
-    vec3 ambient = ambient_strength * color;
+    vec3 ambient = ambient_strength * vec3(light.color);
 
-    vec3 diffused = max(dot(normal, light_dir), 0.0) * color;
+    vec3 diffused = vec3(max(dot(normal, light_dir), 0.0) * light.color);
 
     vec3 eye_dir = normalize(uCameraPos - vPos);
     vec3 reflected_light = reflect(-light_dir, normal);
 
     float cosine = max(dot(eye_dir, reflected_light), 0.0);
     float spec = pow(cosine, 16);
-    vec3 specular = vMatShininess * spec * color;
+    vec3 specular = vMatShininess * spec * vec3(light.color);
 
     float constant = 1.0;
     float linear = 0.007;
@@ -45,8 +52,7 @@ void main()
     vec3 res = vec3(0.0);
     for (int i = 0; i < uLightCount; i++)
     {
-        res += calculate_light(
-                uLights[i * 2], uLights[i * 2 + 1], normal);
+        res += calculate_light(uLights[i], normal);
     }
     FragColor = vec4(res, 1.0);
 }

@@ -19,6 +19,7 @@ class Shader
     void set_float(const std::string &name, float val) const;
     void set_vec3(const std::string &name, const glm::vec3 &v) const;
     void set_vec3(const std::string &name, const std::vector<glm::vec3> &data) const;
+    void set_vec4(const std::string &name, const glm::vec4 &v) const;
     // TODO: add uniform setters
 
     void use() const;
