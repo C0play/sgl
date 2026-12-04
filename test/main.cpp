@@ -4,6 +4,7 @@
 #include <glm/ext/matrix_float4x4.hpp>
 #include <glm/ext/matrix_transform.hpp>
 #include <glm/ext/vector_float3.hpp>
+#include <glm/geometric.hpp>
 #include <glm/trigonometric.hpp>
 #include <vector>
 
@@ -38,7 +39,7 @@ int main()
     engine::Camera camera(
         {.pos = glm::vec3(0.0f, 0.0f, 140.0f), .yaw = 0.0, .pitch = 0.0},
         60.0,
-        15.0,
+        35.0,
         45.0,
         0.1,
         10000.0
@@ -50,10 +51,14 @@ int main()
     engine::Shader light_shader("test/default.vert", "test/light.frag");
 
     std::vector<engine::Material> cube_material = {
-        {.color = {0.51f, 0.35f, 1.0f}},
-        {.color = {0.61f, 0.35f, 0.9f}},
-        {.color = {0.51f, 0.15f, 1.0f}},
-        {.color = {0.51f, 0.44f, 0.4f}},
+        // {.color = {0.51f, 0.35f, 1.0f}},
+        // {.color = {0.61f, 0.35f, 0.9f}},
+        // {.color = {0.51f, 0.15f, 1.0f}},
+        // {.color = {0.51f, 0.44f, 0.4f}},
+        {.color = {0, 0.54, 1}},
+        {.color = {0, 0.54, 1}},
+        {.color = {0, 0.54, 1}},
+        {.color = {0, 0.54, 1}},
     };
     engine::Material light_material{.color = {1.0f, 1.0f, 1.0f}};
 
@@ -63,12 +68,12 @@ int main()
     std::vector<engine::Light> lights = {
         {{0.0f, 0.0f, 0.0f}, light_material.color},
     };
-    float d = 15.0f;
+    const float D = 25.0f;
     std::vector<glm::vec3> cube_positions = {
-        {d, d, d},
-        {-d, -d, -d},
-        {2.0f * d, 2.0f * d, 2.0f * d},
-        {-2.0f * d, -2.0f * d, -2.0f * d}
+        {D, D, D},
+        {2.0f * D, 2.0f * D, 2.0f * D},
+        {3.0f * D, 3.0f * D, 3.0f * D},
+        {-4.0f * D, -4.0f * D, -4.0f * D}
     };
 
     std::vector<glm::vec3> axis;
@@ -85,9 +90,9 @@ int main()
             .mesh = sphere,
             .shader = default_shader,
             .material = cube_material[i],
-            .model = glm::translate(
-                glm::scale(glm::mat4(1.0f), glm::vec3(pow(d, 0.40))),
-                cube_positions[i]
+            .model = glm::scale(
+                glm::translate(glm::mat4(1.0f), cube_positions[i]),
+                glm::vec3(1.0f + pow(1.015, glm::length(cube_positions[i])))
             ),
         });
     }
@@ -108,7 +113,7 @@ int main()
                 sphere,
                 light_material,
                 light_shader,
-                glm::translate(glm::scale(glm::mat4(1.0f), glm::vec3(d)), pos)
+                glm::translate(glm::scale(glm::mat4(1.0f), glm::vec3(D)), pos)
             );
         }
 

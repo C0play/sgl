@@ -15,6 +15,7 @@ layout(location = 12) uniform vec3 uLights[MAX_LIGHTS * 2];
 out vec4 FragColor;
 
 vec3 calculate_light(vec3 pos, vec3 color, vec3 normal) {
+    float distance = length(pos - vPos);
     vec3 light_dir = normalize(pos - vPos);
 
     float ambient_strength = 0.2;
@@ -23,12 +24,18 @@ vec3 calculate_light(vec3 pos, vec3 color, vec3 normal) {
     vec3 diffused = max(dot(normal, light_dir), 0.0) * color;
 
     vec3 eye_dir = normalize(uCameraPos - vPos);
-    vec3 reflected_light = reflect(-light_dir, vNormal);
+    vec3 reflected_light = reflect(-light_dir, normal);
 
-    float spec = pow(max(dot(eye_dir, reflected_light), 0.0), 16);
+    float cosine = max(dot(eye_dir, reflected_light), 0.0);
+    float spec = pow(cosine, 16);
     vec3 specular = vMatShininess * spec * color;
 
-    return (ambient + diffused + specular) * vMatColor;
+    float constant = 1.0;
+    float linear = 0.007;
+    float quadratic = 0.0002;
+    float attenuation = 1.0 / (constant + distance * (linear + distance * quadratic));
+
+    return (ambient + diffused + specular) * attenuation * vMatColor;
 }
 
 void main()
