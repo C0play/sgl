@@ -9,8 +9,8 @@ layout(location = 8) in mat3 aNormalMat;
 layout(location = 11) in vec3 aMaterialColor;
 layout(location = 12) in float aMaterialShininess;
 
-layout(location = 0) uniform float uTime;
-layout(location = 1) uniform mat4 uViewProjectionMatrix;
+uniform float uTime;
+uniform mat4 uViewProjectionMatrix;
 
 out vec3 vPos;
 out vec3 vNormal;

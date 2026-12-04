@@ -3,7 +3,6 @@
 
 #include <fstream>
 #include <glm/gtc/type_ptr.hpp>
-#include <ostream>
 #include <sstream>
 #include <string>
 #include <utility>
@@ -73,42 +72,47 @@ Shader::~Shader() { glDeleteProgram(program_id); }
 
 void Shader::use() const { glUseProgram(program_id); }
 
-void Shader::set_mat4(unsigned int location, const glm::mat4 &M) const
+void Shader::set_mat4(const std::string &name, const glm::mat4 &M) const
 {
-    if (!active_uniforms.contains(location))
+    auto it = uniforms.find(name);
+    if (it == uniforms.end())
         return;
-    glProgramUniformMatrix4fv(program_id, location, 1, GL_FALSE, glm::value_ptr(M));
+    glProgramUniformMatrix4fv(program_id, it->second, 1, GL_FALSE, glm::value_ptr(M));
 }
 
-void Shader::set_int(unsigned int location, int val) const
+void Shader::set_int(const std::string &name, int val) const
 {
-    if (!active_uniforms.contains(location))
+    auto it = uniforms.find(name);
+    if (it == uniforms.end())
         return;
-    glProgramUniform1i(program_id, location, val);
+    glProgramUniform1i(program_id, it->second, val);
 }
 
-void Shader::set_float(unsigned int location, float val) const
+void Shader::set_float(const std::string &name, float val) const
 {
-    if (!active_uniforms.contains(location))
+    auto it = uniforms.find(name);
+    if (it == uniforms.end())
         return;
-    glProgramUniform1f(program_id, location, val);
+    glProgramUniform1f(program_id, it->second, val);
 }
 
-void Shader::set_vec3(unsigned int location, const glm::vec3 &v) const
+void Shader::set_vec3(const std::string &name, const glm::vec3 &v) const
 {
-    if (!active_uniforms.contains(location))
+    auto it = uniforms.find(name);
+    if (it == uniforms.end())
         return;
-    glProgramUniform3fv(program_id, location, 1, glm::value_ptr(v));
+    glProgramUniform3fv(program_id, it->second, 1, glm::value_ptr(v));
 }
 
-void Shader::set_vec3(unsigned int location, const std::vector<glm::vec3> &data) const
+void Shader::set_vec3(const std::string &name, const std::vector<glm::vec3> &data) const
 {
-    if (!active_uniforms.contains(location))
+    auto it = uniforms.find(name);
+    if (it == uniforms.end())
         return;
 
     glProgramUniform3fv(
         program_id,
-        location,
+        it->second,
         data.size(),
         reinterpret_cast<const float *>(data.data())
     );
@@ -119,13 +123,23 @@ void Shader::cache_active_uniforms()
     GLint active_count = 0;
     glGetProgramInterfaceiv(program_id, GL_UNIFORM, GL_ACTIVE_RESOURCES, &active_count);
 
-    const GLenum prop = GL_LOCATION;
+    const GLenum props[] = {GL_NAME_LENGTH, GL_LOCATION};
     for (GLint i = 0; i < active_count; ++i)
     {
-        GLint loc = -1;
-        glGetProgramResourceiv(program_id, GL_UNIFORM, i, 1, &prop, 1, nullptr, &loc);
-        if (loc >= 0)
-            active_uniforms.insert(static_cast<unsigned int>(loc));
+        GLint values[2] = {0, -1};
+        glGetProgramResourceiv(program_id, GL_UNIFORM, i, 2, props, 2, nullptr, values);
+        if (values[1] < 0)
+            continue;
+
+        std::string name(static_cast<size_t>(values[0]), '\0');
+        GLsizei length = 0;
+        glGetProgramResourceName(program_id, GL_UNIFORM, i, values[0], &length, name.data());
+        name.resize(static_cast<size_t>(length));
+
+        if (name.ends_with("[0]"))
+            name.resize(name.size() - 3);
+
+        uniforms.emplace(std::move(name), static_cast<unsigned int>(values[1]));
     }
 }
 

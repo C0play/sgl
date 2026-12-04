@@ -8,9 +8,9 @@ in vec3 vNormal;
 in vec3 vMatColor;
 in float vMatShininess;
 
-layout(location = 10) uniform vec3 uCameraPos;
-layout(location = 11) uniform int uLightCount;
-layout(location = 12) uniform vec3 uLights[MAX_LIGHTS * 2];
+uniform vec3 uCameraPos;
+uniform int uLightCount;
+uniform vec3 uLights[MAX_LIGHTS * 2];
 
 out vec4 FragColor;
 

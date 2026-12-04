@@ -137,11 +137,11 @@ void Renderer::draw_batch(const RenderRequest &req, const FrameContext &context)
     );
 
     req.shader->use();
-    req.shader->set_float(0, context.time);
-    req.shader->set_mat4(1, context.view_projection);
-    req.shader->set_vec3(10, context.camera_pos);
-    req.shader->set_int(11, context.lights.size());
-    req.shader->set_vec3(12, flatten_lights(context.lights));
+    req.shader->set_float("uTime", context.time);
+    req.shader->set_mat4("uViewProjectionMatrix", context.view_projection);
+    req.shader->set_vec3("uCameraPos", context.camera_pos);
+    req.shader->set_int("uLightCount", context.lights.size());
+    req.shader->set_vec3("uLights", flatten_lights(context.lights));
 
     glDrawElementsInstanced(
         GL_TRIANGLES,
