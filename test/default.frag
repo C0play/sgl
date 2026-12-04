@@ -37,10 +37,7 @@ vec3 calculate_light(Light light, vec3 normal) {
     float spec = pow(cosine, 16);
     vec3 specular = vMatShininess * spec * vec3(light.color);
 
-    float constant = 1.0;
-    float linear = 0.007;
-    float quadratic = 0.0002;
-    float attenuation = 1.0 / (constant + distance * (linear + distance * quadratic));
+    float attenuation = 1.0 / (1.0 + distance * (light.linear + distance * light.quadratic));
 
     return (ambient + diffused + specular) * attenuation * vMatColor;
 }

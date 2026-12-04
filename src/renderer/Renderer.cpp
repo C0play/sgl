@@ -1,5 +1,6 @@
 #include <algorithm>
 #include <cstddef>
+#include <format>
 #include <glm/ext/vector_float3.hpp>
 #include <glm/matrix.hpp>
 #include <tuple>
@@ -49,7 +50,7 @@ void set_lights(const std::vector<engine::Light> &lights, const engine::Shader *
     int i = 0;
     for (const engine::Light &light : lights)
     {
-        std::string pref = "uLights[" + std::to_string(i) + "].";
+        std::string pref = std::format("uLights[{}].", i);
         shader->set_vec4(pref + "pos", light.pos);
         shader->set_vec4(pref + "color", light.color);
         shader->set_float(pref + "linear", light.linear);
