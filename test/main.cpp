@@ -55,22 +55,28 @@ int main()
         // {.color = {0.61f, 0.35f, 0.9f}},
         // {.color = {0.51f, 0.15f, 1.0f}},
         // {.color = {0.51f, 0.44f, 0.4f}},
-        {.color = {0, 0.54, 1, 1}},
-        {.color = {0, 0.54, 1, 1}},
-        {.color = {0, 0.54, 1, 1}},
-        {.color = {0, 0.54, 1, 1}},
+        {.color = {0.05, 0.54, 1, 1}},
+        {.color = {0.05, 0.54, 1, 1}},
+        {.color = {0.05, 0.54, 1, 1}},
+        {.color = {0.05, 0.54, 1, 1}},
     };
-    engine::Material light_material{.color = {1.0f, 1.0f, 1.0f, 1}};
+    engine::Material light_material{.color = {1.0f, 1.0f, 1.0f, 1.0f}};
 
     engine::Mesh cube = engine::shape::make_cube();
     engine::Mesh sphere = engine::shape::make_sphere(32, 64);
 
     std::vector<engine::Light> lights = {
         {
-            .pos = {0.0f, 0.0f, 0.0f, 1.0f},
+            .pos = {0.0f, 0.0f, 0.0f, 0.0f},
             .color = light_material.color,
             .linear = 0.007,
             .quadratic = 0.0002,
+        },
+        {
+            .pos = {0.0f, 0.0f, -1.0f, 1.0f},
+            .color = {0.0f, 0.1f, 0.0f, 1.0f},
+            .linear = 0,
+            .quadratic = 0,
         },
     };
     const float D = 25.0f;
@@ -114,6 +120,9 @@ int main()
 
         for (auto &[pos, colo, linear, quadratic] : lights)
         {
+            if (pos.w > 0.5f)
+                continue;
+
             renderer.submit(
                 sphere,
                 light_material,

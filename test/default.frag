@@ -23,7 +23,12 @@ out vec4 FragColor;
 
 vec3 calculate_light(Light light, vec3 normal) {
     float distance = length(vec3(light.pos) - vPos);
-    vec3 light_dir = normalize(vec3(light.pos) - vPos);
+
+    vec3 light_dir;
+    if (light.pos.w > 0.5)
+        light_dir = normalize(-vec3(light.pos));
+    else
+        light_dir = normalize(vec3(light.pos) - vPos);
 
     float ambient_strength = 0.2;
     vec3 ambient = ambient_strength * vec3(light.color);
