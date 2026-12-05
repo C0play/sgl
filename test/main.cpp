@@ -34,9 +34,6 @@ int main()
     const int height = 720;
 
     engine::Window window(width, height, "test");
-    glEnable(GL_DEPTH_TEST);
-    glEnable(GL_BLEND);
-    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
     engine::Camera camera(
         {.pos = glm::vec3(0.0f, 0.0f, 140.0f), .yaw = 0.0, .pitch = 0.0},
@@ -142,7 +139,6 @@ int main()
         }
 
         glClearColor(0.1f, 0.1f, 0.15f, 1.0f);
-        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
         renderer.draw({
             .view_projection = camera.get_perspective(window.get_aspect()) * camera.get_view(),

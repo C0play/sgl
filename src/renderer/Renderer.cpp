@@ -93,8 +93,22 @@ void Renderer::draw(const FrameContext &context)
     sort_opaque_requests();
     sort_transparent_requests(context);
 
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+    glEnable(GL_DEPTH_TEST);
+
+    glDisable(GL_BLEND);
+    glDepthMask(GL_TRUE);
+
     process_requests(context, opaque_requests);
+
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    glDepthMask(GL_FALSE);
+
     process_requests(context, transparent_requests);
+
+    glDepthMask(GL_TRUE);
+    glDisable(GL_BLEND);
 }
 
 void Renderer::sort_opaque_requests()
