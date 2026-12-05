@@ -12,7 +12,7 @@ struct Light {
 
 in vec3 vPos;
 in vec3 vNormal;
-in vec3 vMatColor;
+in vec4 vMatColor;
 in float vMatShininess;
 
 uniform vec3 uCameraPos;
@@ -26,12 +26,12 @@ vec3 calculate_light(Light light, vec3 normal) {
 
     vec3 light_dir;
     if (light.pos.w > 0.5)
-        light_dir = normalize(-vec3(light.pos));
+        light_dir = normalize(-light.pos.xyz);
     else
-        light_dir = normalize(vec3(light.pos) - vPos);
+        light_dir = normalize(light.pos.xyz - vPos);
 
     float ambient_strength = 0.2;
-    vec3 ambient = ambient_strength * vec3(light.color);
+    vec3 ambient = ambient_strength * light.color.rgb;
 
     vec3 diffused = vec3(max(dot(normal, light_dir), 0.0) * light.color);
 
@@ -40,21 +40,21 @@ vec3 calculate_light(Light light, vec3 normal) {
 
     float cosine = max(dot(eye_dir, reflected_light), 0.0);
     float spec = pow(cosine, 16);
-    vec3 specular = vMatShininess * spec * vec3(light.color);
+    vec3 specular = vMatShininess * spec * light.color.rgb;
 
     float attenuation = 1.0 / (1.0 + distance * (light.linear + distance * light.quadratic));
 
-    return (ambient + diffused + specular) * attenuation * vMatColor;
+    return (ambient + diffused + specular) * attenuation * vMatColor.rgb;
 }
 
 void main()
 {
     vec3 normal = normalize(vNormal);
 
-    vec3 res = vec3(0.0);
+    vec3 res;
     for (int i = 0; i < uLightCount; i++)
     {
         res += calculate_light(uLights[i], normal);
     }
-    FragColor = vec4(res, 1.0);
+    FragColor = vec4(res, vMatColor.a);
 }

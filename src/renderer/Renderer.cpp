@@ -126,7 +126,7 @@ void Renderer::draw_batch(const RenderRequest &req, const FrameContext &context)
     set_mat_attribute(attrib::NORMAL_MAT, 3, sizeof(InstanceData), offsetof(InstanceData, normal));
     set_vec_attribute(
         attrib::MATERIAL_COLOR,
-        3,
+        4,
         sizeof(InstanceData),
         offsetof(InstanceData, color)
     );

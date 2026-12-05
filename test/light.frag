@@ -3,11 +3,11 @@
 
 #define MAX_LIGHTS 16
 
-in vec3 vMatColor;
+in vec4 vMatColor;
 
 out vec4 FragColor;
 
 void main()
 {
-    FragColor = vec4(vMatColor, 1.0);
+    FragColor = vMatColor;
 }

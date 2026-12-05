@@ -6,7 +6,7 @@ layout(location = 1) in vec3 aNormal;
 layout(location = 2) in vec2 aTexCoord;
 layout(location = 4) in mat4 aModelMat;
 layout(location = 8) in mat3 aNormalMat;
-layout(location = 11) in vec3 aMaterialColor;
+layout(location = 11) in vec4 aMaterialColor;
 layout(location = 12) in float aMaterialShininess;
 
 uniform float uTime;
@@ -14,7 +14,7 @@ uniform mat4 uViewProjectionMatrix;
 
 out vec3 vPos;
 out vec3 vNormal;
-out vec3 vMatColor;
+out vec4 vMatColor;
 out float vMatShininess;
 
 void main()

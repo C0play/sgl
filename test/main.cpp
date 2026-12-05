@@ -35,6 +35,8 @@ int main()
 
     engine::Window window(width, height, "test");
     glEnable(GL_DEPTH_TEST);
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
     engine::Camera camera(
         {.pos = glm::vec3(0.0f, 0.0f, 140.0f), .yaw = 0.0, .pitch = 0.0},
@@ -55,10 +57,10 @@ int main()
         // {.color = {0.61f, 0.35f, 0.9f}},
         // {.color = {0.51f, 0.15f, 1.0f}},
         // {.color = {0.51f, 0.44f, 0.4f}},
-        {.color = {0.05, 0.54, 1, 1}},
-        {.color = {0.05, 0.54, 1, 1}},
-        {.color = {0.05, 0.54, 1, 1}},
-        {.color = {0.05, 0.54, 1, 1}},
+        {.color = {0.05, 0.54, 1, 0.2}},
+        {.color = {0.05, 0.54, 1, 0.9}},
+        {.color = {0.05, 0.54, 1, 0.9}},
+        {.color = {0.05, 0.54, 1, 0.9}},
     };
     engine::Material light_material{.color = {1.0f, 1.0f, 1.0f, 1.0f}};
 
