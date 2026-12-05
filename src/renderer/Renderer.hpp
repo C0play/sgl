@@ -3,18 +3,12 @@
 #include <glm/ext/matrix_float4x4.hpp>
 #include <vector>
 
+#include "renderer/Lights.hpp"
 #include "renderer/mesh/Mesh.hpp"
 #include "shader/Shader.hpp"
 
 namespace engine
 {
-struct Light
-{
-    glm::vec4 pos;
-    glm::vec4 color;
-    float linear;
-    float quadratic;
-};
 
 struct Material
 {
@@ -34,7 +28,9 @@ struct FrameContext
 {
     const glm::mat4 &view_projection;
     const glm::vec3 &camera_pos;
-    const std::vector<Light> &lights;
+    const std::vector<DirectionalLight> &dir_lights = {};
+    const std::vector<PointLight> &point_lights = {};
+    const std::vector<SpotLight> &spot_lights = {};
     float time = 0.0f;
 };
 

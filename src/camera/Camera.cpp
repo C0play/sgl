@@ -42,6 +42,15 @@ glm::mat4 Camera::get_orthogonal(float aspect)
     return glm::ortho(-right, right, -top, top);
 }
 
+glm::vec3 Camera::get_forward()
+{
+    return glm::vec3(
+        -std::sin(yaw) * std::cos(pitch),
+        std::sin(pitch),
+        -std::cos(yaw) * std::cos(pitch)
+    );
+}
+
 void Camera::update(const Input &input, float dt)
 {
     const float move = lin_speed * dt;

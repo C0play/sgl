@@ -55,29 +55,43 @@ int main()
         // {.color = {0.51f, 0.15f, 1.0f}},
         // {.color = {0.51f, 0.44f, 0.4f}},
         {.color = {0.05, 0.54, 1, 0.2}},
-        {.color = {0.05, 0.54, 1, 0.9}},
-        {.color = {0.05, 0.54, 1, 0.9}},
-        {.color = {0.05, 0.54, 1, 0.9}},
+        {.color = {0.05, 0.54, 1, 1}},
+        {.color = {0.05, 0.54, 1, 1}},
+        {.color = {0.05, 0.54, 1, 1}},
     };
     engine::Material light_material{.color = {1.0f, 1.0f, 1.0f, 1.0f}};
 
     engine::Mesh cube = engine::shape::make_cube();
     engine::Mesh sphere = engine::shape::make_sphere(32, 64);
 
-    std::vector<engine::Light> lights = {
+    std::vector<engine::PointLight> point_lights = {
         {
-            .pos = {0.0f, 0.0f, 0.0f, 0.0f},
-            .color = light_material.color,
+            .pos = {0.0f, 0.0f, 0.0f},
+            .color = glm::vec3(light_material.color),
             .linear = 0.007,
             .quadratic = 0.0002,
         },
+    };
+
+    std::vector<engine::DirectionalLight> dir_lights = {
         {
-            .pos = {0.0f, 0.0f, -1.0f, 1.0f},
-            .color = {0.0f, 0.1f, 0.0f, 1.0f},
-            .linear = 0,
-            .quadratic = 0,
+            .direction = {0.0f, 0.0f, -1.0f},
+            .color = {0.0f, 0.1f, 0.0f},
         },
     };
+
+    std::vector<engine::SpotLight> spot_lights = {
+        {
+            .pos = {0.0f, 0.0f, 0.0f},
+            .direction = camera.get_forward(),
+            .color = {1.0f, 1.0f, 1.0f},
+            .linear = 0.22,
+            .quadratic = 0.20,
+            .inner_cutoff = glm::cos(glm::radians(8.0f)),
+            .outer_cutoff = glm::cos(glm::radians(10.0f)),
+        },
+    };
+
     const float D = 25.0f;
     std::vector<glm::vec3> cube_positions = {
         {D, D, D},
@@ -116,12 +130,17 @@ int main()
 
         window.poll_events();
         camera.update(window.input(), dt);
+        spot_lights[0].pos = camera.get_model()[3];
+        spot_lights[0].direction = camera.get_forward();
 
-        for (auto &[pos, color, linear, quadratic] : lights)
+        for (int i = 0; i < 3; i++)
         {
-            if (pos.w > 0.5f)
-                continue;
+            objects[i].model =
+                glm::rotate(glm::mat4(1.0f), glm::radians(30.0f * dt), axis[i]) * objects[i].model;
+        }
 
+        for (auto &[pos, color, linear, quadratic] : point_lights)
+        {
             renderer.submit(
                 sphere,
                 light_material,
@@ -130,11 +149,9 @@ int main()
             );
         }
 
-        int i = -1;
         for (auto &object : objects)
         {
-            object.model =
-                glm::rotate(glm::mat4(1.0f), glm::radians(30.0f * dt), axis[++i]) * object.model;
+
             renderer.submit(object.mesh, object.material, object.shader, object.model);
         }
 
@@ -143,7 +160,9 @@ int main()
         renderer.draw({
             .view_projection = camera.get_perspective(window.get_aspect()) * camera.get_view(),
             .camera_pos = glm::vec3(camera.get_model()[3]),
-            .lights = lights,
+            // .dir_lights = dir_lights,
+            .point_lights = point_lights,
+            .spot_lights = spot_lights,
             .time = (float)now,
         });
 

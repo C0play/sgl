@@ -24,6 +24,8 @@ class Camera
     glm::mat4 get_perspective(float aspect);
     glm::mat4 get_orthogonal(float aspect);
 
+    glm::vec3 get_forward();
+
     void update(const Input &input, float dt);
 
   private:

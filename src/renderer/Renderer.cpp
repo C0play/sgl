@@ -2,8 +2,10 @@
 #include <cstddef>
 #include <format>
 #include <glm/ext/vector_float3.hpp>
+#include <glm/ext/vector_float4.hpp>
 #include <glm/geometric.hpp>
 #include <glm/matrix.hpp>
+#include <string>
 #include <tuple>
 #include <vector>
 
@@ -46,19 +48,50 @@ void set_vec_attribute(unsigned int base_loc, int dimensions, GLsizei stride, si
     glVertexAttribDivisor(loc, 1);
 }
 
-void set_lights(const std::vector<engine::Light> &lights, const engine::Shader *shader)
+void set_light(
+    const engine::Shader &shader, const std::string &pref, const engine::DirectionalLight &light
+)
 {
-    int i = 0;
-    for (const engine::Light &light : lights)
-    {
-        std::string pref = std::format("uLights[{}].", i);
-        shader->set_vec4(pref + "pos", light.pos);
-        shader->set_vec4(pref + "color", light.color);
-        shader->set_float(pref + "linear", light.linear);
-        shader->set_float(pref + "quadratic", light.quadratic);
-        i++;
-    }
+    shader.set_vec3(pref + "direction", light.direction);
+    shader.set_vec3(pref + "color", light.color);
 }
+
+void set_light(
+    const engine::Shader &shader, const std::string &pref, const engine::PointLight &light
+)
+{
+    shader.set_vec3(pref + "pos", light.pos);
+    shader.set_vec3(pref + "color", light.color);
+    shader.set_float(pref + "linear", light.linear);
+    shader.set_float(pref + "quadratic", light.quadratic);
+}
+
+void set_light(
+    const engine::Shader &shader, const std::string &pref, const engine::SpotLight &light
+)
+{
+    shader.set_vec3(pref + "pos", light.pos);
+    shader.set_vec3(pref + "direction", light.direction);
+    shader.set_vec3(pref + "color", light.color);
+    shader.set_float(pref + "linear", light.linear);
+    shader.set_float(pref + "quadratic", light.quadratic);
+    shader.set_float(pref + "inner_cutoff", light.inner_cutoff);
+    shader.set_float(pref + "outer_cutoff", light.outer_cutoff);
+}
+
+template <typename T>
+void set_lights(
+    const engine::Shader &shader,
+    const std::string &uniform_array_name,
+    const std::string &uniform_count_name,
+    const std::vector<T> &lights
+)
+{
+    shader.set_int(std::string(uniform_count_name), static_cast<int>(lights.size()));
+    for (size_t i = 0; i < lights.size(); ++i)
+        set_light(shader, std::format("{}[{}].", uniform_array_name, i), lights[i]);
+}
+
 } // namespace
 
 namespace engine
@@ -123,8 +156,8 @@ void Renderer::sort_transparent_requests(const FrameContext &context)
 {
     const glm::vec3 &camera_pos = context.camera_pos;
     std::sort(
-        opaque_requests.begin(),
-        opaque_requests.end(),
+        transparent_requests.begin(),
+        transparent_requests.end(),
         [&camera_pos](const RenderRequest &a, const RenderRequest &b) {
             return glm::length(glm::vec3(a.model[3]) - camera_pos) <
                    glm::length(glm::vec3(b.model[3]) - camera_pos);
@@ -191,8 +224,9 @@ void Renderer::draw_batch(const RenderRequest &req, const FrameContext &context)
     req.shader->set_float("uTime", context.time);
     req.shader->set_mat4("uViewProjectionMatrix", context.view_projection);
     req.shader->set_vec3("uCameraPos", context.camera_pos);
-    req.shader->set_int("uLightCount", context.lights.size());
-    set_lights(context.lights, req.shader);
+    set_lights(*req.shader, "uDirectionalLights", "uDirectionalLightCount", context.dir_lights);
+    set_lights(*req.shader, "uPointLights", "uPointLightCount", context.point_lights);
+    set_lights(*req.shader, "uSpotLights", "uSpotLightCount", context.spot_lights);
 
     glDrawElementsInstanced(
         GL_TRIANGLES,
