@@ -123,10 +123,9 @@ void Renderer::draw(const FrameContext &context)
     sort_opaque_requests();
     sort_transparent_requests(context);
 
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     glEnable(GL_DEPTH_TEST);
-
-    glEnable(GL_CULL_FACE);
     glCullFace(GL_BACK);
 
     glDisable(GL_BLEND);
@@ -135,7 +134,6 @@ void Renderer::draw(const FrameContext &context)
     process_requests(context, opaque_requests);
 
     glEnable(GL_BLEND);
-    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
     glDepthMask(GL_FALSE);
 
     process_requests(context, transparent_requests);
@@ -150,7 +148,8 @@ void Renderer::sort_opaque_requests()
         opaque_requests.begin(),
         opaque_requests.end(),
         [](const RenderRequest &a, const RenderRequest &b) {
-            return std::tie(a.shader, a.mesh) < std::tie(b.shader, b.mesh);
+            return std::tie(a.material->double_sided, a.shader, a.mesh) <
+                   std::tie(b.material->double_sided, b.shader, b.mesh);
         }
     );
 }
@@ -162,8 +161,9 @@ void Renderer::sort_transparent_requests(const FrameContext &context)
         transparent_requests.begin(),
         transparent_requests.end(),
         [&camera_pos](const RenderRequest &a, const RenderRequest &b) {
-            return glm::length(glm::vec3(a.model[3]) - camera_pos) >
-                   glm::length(glm::vec3(b.model[3]) - camera_pos);
+            glm::vec3 da = glm::vec3(a.model[3]) - camera_pos;
+            glm::vec3 db = glm::vec3(b.model[3]) - camera_pos;
+            return glm::dot(da, da) > glm::dot(db, db);
         }
     );
 }
@@ -177,7 +177,7 @@ void Renderer::process_requests(const FrameContext &context, std::vector<RenderR
 
     for (RenderRequest &req : requests)
     {
-        if (not(req.mesh == prev->mesh and req.shader == prev->shader))
+        if (not prev->same_batch(req))
         {
             draw_batch(*prev, context);
             instances.clear();
@@ -199,6 +199,11 @@ void Renderer::draw_batch(const RenderRequest &req, const FrameContext &context)
 {
 
     req.mesh->bind();
+
+    if (req.material->double_sided)
+        glDisable(GL_CULL_FACE);
+    else
+        glEnable(GL_CULL_FACE);
 
     glBindBuffer(GL_ARRAY_BUFFER, instance_vbo);
     glBufferData(

@@ -98,23 +98,19 @@ vec3 calc_spotlight(SpotLight light, vec3 normal)
 void main()
 {
     vec3 normal = normalize(vNormal);
+    if (!gl_FrontFacing)
+        normal = -normal;
 
     vec3 res = vec3(0.0f);
 
     for (int i = 0; i < uDirectionalLightCount; i++)
-    {
         res += calc_dirlight(uDirectionalLights[i], normal);
-    }
 
     for (int i = 0; i < uPointLightCount; i++)
-    {
         res += calc_pointlight(uPointLights[i], normal);
-    }
 
     for (int i = 0; i < uSpotLightCount; i++)
-    {
         res += calc_spotlight(uSpotLights[i], normal);
-    }
 
     FragColor = vec4(res * vMatColor.rgb, vMatColor.a);
 }

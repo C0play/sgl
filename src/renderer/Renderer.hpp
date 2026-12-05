@@ -14,6 +14,7 @@ struct Material
 {
     glm::vec4 color;
     float shininess = 0.3f;
+    bool double_sided = false;
 };
 
 struct RenderRequest
@@ -22,6 +23,12 @@ struct RenderRequest
     const Shader *shader;
     const Material *material;
     glm::mat4 model;
+
+    bool same_batch(const RenderRequest &other) const
+    {
+        return this->mesh == other.mesh and this->shader == other.shader and
+               this->material->double_sided == other.material->double_sided;
+    }
 };
 
 struct FrameContext

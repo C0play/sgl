@@ -28,6 +28,11 @@ class Camera
 
     void update(const Input &input, float dt);
 
+    void move_forward(float distance);
+    void move_side(float distance);
+    void move_vertical(float distance);
+    void rotate(float dYaw, float dPitch);
+
   private:
     glm::vec3 position;
     float yaw;
@@ -38,11 +43,6 @@ class Camera
     float ang_speed;
     const float n;
     const float f;
-
-    void move_forward(float distance);
-    void move_side(float distance);
-    void move_vertical(float distance);
-    void rotate(float dYaw, float dPitch);
 };
 
 } // namespace engine
