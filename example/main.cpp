@@ -9,6 +9,7 @@
 #include <vector>
 
 #include "camera/Camera.hpp"
+#include "camera/FreeCamController.hpp"
 #include "renderer/Renderer.hpp"
 #include "renderer/mesh/Mesh.hpp"
 #include "renderer/shader/Shader.hpp"
@@ -27,22 +28,21 @@ glm::vec3 rand_vec();
 
 int main()
 {
-    // const int width = 1920;
-    // const int height = 1080;
-
     const int width = 1080;
     const int height = 720;
 
     engine::Window window(width, height, "test");
 
-    engine::Camera camera(
-        {.pos = glm::vec3(0.0f, 0.0f, 140.0f), .yaw = 0.0, .pitch = 0.0},
-        60.0,
-        35.0,
-        45.0,
-        0.1,
-        10000.0
-    );
+    engine::Camera camera({
+        .position = {0.0f, 0.0f, 140.0f},
+        .fov = 60.0f,
+        .near_plane = 0.1f,
+        .far_plane = 10000.0f,
+    });
+    engine::FreeCamController camera_controller({
+        .move_speed = 35.0f,
+        .turn_speed = 45.0f,
+    });
 
     engine::Renderer renderer;
 
@@ -50,10 +50,6 @@ int main()
     engine::Shader light_shader("example/default.vert", "example/light.frag");
 
     std::vector<engine::Material> cube_material = {
-        // {.color = {0.51f, 0.35f, 1.0f}},
-        // {.color = {0.61f, 0.35f, 0.9f}},
-        // {.color = {0.51f, 0.15f, 1.0f}},
-        // {.color = {0.51f, 0.44f, 0.4f}},
         {.color = {0.05, 0.54, 1, 1}},
         {.color = {0.05, 0.54, 1, 1}},
         {.color = {0.05, 0.54, 1, 1}},
@@ -108,7 +104,7 @@ int main()
 
     std::vector<Object> objects;
 
-    for (int i = 0; i < std::min(cube_material.size(), cube_positions.size()); i++)
+    for (size_t i = 0; i < std::min(cube_material.size(), cube_positions.size()); i++)
     {
         objects.push_back({
             .mesh = sphere,
@@ -129,8 +125,8 @@ int main()
         last_time = now;
 
         window.poll_events();
-        camera.update(window.input(), dt);
-        spot_lights[0].pos = camera.get_model()[3];
+        camera_controller.update(camera, window.input(), dt);
+        spot_lights[0].pos = camera.get_position();
         spot_lights[0].direction = camera.get_forward();
 
         for (int i = 0; i < 3; i++)
@@ -151,15 +147,14 @@ int main()
 
         for (auto &object : objects)
         {
-
             renderer.submit(object.mesh, object.material, object.shader, object.model);
         }
 
         glClearColor(0.1f, 0.1f, 0.15f, 1.0f);
 
         renderer.draw({
-            .view_projection = camera.get_perspective(window.get_aspect()) * camera.get_view(),
-            .camera_pos = glm::vec3(camera.get_model()[3]),
+            .view_projection = camera.get_projection(window.get_aspect()) * camera.get_view(),
+            .camera_pos = camera.get_position(),
             // .dir_lights = dir_lights,
             .point_lights = point_lights,
             .spot_lights = spot_lights,

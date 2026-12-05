@@ -2,47 +2,53 @@
 
 #include <glm/glm.hpp>
 
-#include "input/Input.hpp"
-
 namespace engine
 {
+
+enum class Projection
+{
+    Perspective,
+    Orthographic,
+};
+
+struct CameraConfig
+{
+    glm::vec3 position = {0.0f, 0.0f, 0.0f};
+    float yaw = 0.0f;   // radians
+    float pitch = 0.0f; // radians
+    float fov = 60.0f;  // degrees
+    float near_plane = 0.1f;
+    float far_plane = 100.0f;
+    float ortho_size = 5.0f;
+    float pitch_limit = glm::radians(89.0f);
+    Projection projection = Projection::Perspective;
+};
 
 class Camera
 {
   public:
-    struct InitialState
-    {
-        const glm::vec3 &pos;
-        float yaw;
-        float pitch;
-    };
+    explicit Camera(const CameraConfig &config = {});
 
-    Camera(InitialState state, float fov, float lin_speed, float ang_speed, float n, float f);
+    glm::mat4 get_view() const;
+    glm::mat4 get_projection(float aspect) const;
 
-    glm::mat4 get_model();
-    glm::mat4 get_view();
-    glm::mat4 get_perspective(float aspect);
-    glm::mat4 get_orthogonal(float aspect);
+    const glm::vec3 &get_position() const;
+    glm::vec3 get_forward() const;
+    glm::vec3 get_right() const;
+    glm::vec3 get_up() const;
 
-    glm::vec3 get_forward();
+    void set_position(const glm::vec3 &pos);
+    void set_rotation(float yaw, float pitch);
+    void look_at(const glm::vec3 &target);
 
-    void update(const Input &input, float dt);
+    void move(const glm::vec3 &delta);
+    void rotate(float d_yaw, float d_pitch);
 
-    void move_forward(float distance);
-    void move_side(float distance);
-    void move_vertical(float distance);
-    void rotate(float dYaw, float dPitch);
+    CameraConfig &get_config();
+    const CameraConfig &get_config() const;
 
   private:
-    glm::vec3 position;
-    float yaw;
-    float pitch;
-
-    float fov;
-    float lin_speed;
-    float ang_speed;
-    const float n;
-    const float f;
+    CameraConfig config;
 };
 
 } // namespace engine

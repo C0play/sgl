@@ -1,6 +1,5 @@
 #include "Camera.hpp"
 
-#include "GLFW/glfw3.h"
 #include <cmath>
 #include <glm/ext/matrix_clip_space.hpp>
 #include <glm/gtc/matrix_transform.hpp>
@@ -8,111 +7,78 @@
 namespace engine
 {
 
-Camera::Camera(InitialState state, float fov, float lin_speed, float ang_speed, float n, float f)
-    : position(state.pos), fov(fov), yaw(state.yaw), pitch(state.pitch), lin_speed(lin_speed),
-      ang_speed(ang_speed), n(n), f(f)
+Camera::Camera(const CameraConfig &config) : config(config)
 {
+    this->config.pitch = glm::clamp(config.pitch, -config.pitch_limit, config.pitch_limit);
 }
 
-glm::mat4 Camera::get_model()
+glm::mat4 Camera::get_view() const
 {
-    glm::mat4 translate = glm::translate(glm::mat4(1.0f), position);
+    glm::mat4 rotate_x = glm::rotate(glm::mat4(1.0f), -config.pitch, glm::vec3(1, 0, 0));
+    glm::mat4 rotate_y = glm::rotate(glm::mat4(1.0f), -config.yaw, glm::vec3(0, 1, 0));
+    glm::mat4 translate = glm::translate(glm::mat4(1.0f), -config.position);
 
-    glm::mat4 rotateX = glm::rotate(glm::mat4(1.0f), pitch, glm::vec3(1, 0, 0));
-    glm::mat4 rotateY = glm::rotate(glm::mat4(1.0f), yaw, glm::vec3(0, 1, 0));
-
-    glm::mat4 rotation = rotateY * rotateX;
-    glm::mat4 model = translate * rotation;
-    return model;
+    return rotate_x * rotate_y * translate;
 }
 
-glm::mat4 Camera::get_view() { return glm::inverse(get_model()); }
-
-glm::mat4 Camera::get_perspective(float aspect)
+glm::mat4 Camera::get_projection(float aspect) const
 {
-    return glm::perspective(glm::radians(60.0f), aspect, n, f);
+    if (config.projection == Projection::Orthographic)
+    {
+        const float right = config.ortho_size * aspect;
+        const float top = config.ortho_size;
+        return glm::ortho(-right, right, -top, top, config.near_plane, config.far_plane);
+    }
+
+    return glm::perspective(glm::radians(config.fov), aspect, config.near_plane, config.far_plane);
 }
 
-glm::mat4 Camera::get_orthogonal(float aspect)
-{
-    const float ortho_size = 0.6f;
-    const float right = ortho_size * aspect;
-    const float top = ortho_size;
+const glm::vec3 &Camera::get_position() const { return config.position; }
 
-    return glm::ortho(-right, right, -top, top);
-}
-
-glm::vec3 Camera::get_forward()
+glm::vec3 Camera::get_forward() const
 {
     return glm::vec3(
-        -std::sin(yaw) * std::cos(pitch),
-        std::sin(pitch),
-        -std::cos(yaw) * std::cos(pitch)
+        -std::sin(config.yaw) * std::cos(config.pitch),
+        std::sin(config.pitch),
+        -std::cos(config.yaw) * std::cos(config.pitch)
     );
 }
 
-void Camera::update(const Input &input, float dt)
+glm::vec3 Camera::get_right() const
 {
-    const float move = lin_speed * dt;
-    const float turn = glm::radians(ang_speed) * dt;
-
-    // Rotation with arrow keys.
-    if (input.down(GLFW_KEY_LEFT))
-        rotate(turn, 0.0f);
-    if (input.down(GLFW_KEY_RIGHT))
-        rotate(-turn, 0.0f);
-    if (input.down(GLFW_KEY_UP))
-        rotate(0.0f, turn);
-    if (input.down(GLFW_KEY_DOWN))
-        rotate(0.0f, -turn);
-
-    // Forward/backward with W/S.
-    if (input.down(GLFW_KEY_W))
-        move_forward(move);
-    if (input.down(GLFW_KEY_S))
-        move_forward(-move);
-
-    // Left/right with A/D.
-    if (input.down(GLFW_KEY_A))
-        move_side(-move);
-    if (input.down(GLFW_KEY_D))
-        move_side(move);
-
-    // Up/down along world Y with Space/Ctrl.
-    if (input.down(GLFW_KEY_SPACE))
-        move_vertical(move);
-    if (input.down(GLFW_KEY_LEFT_CONTROL) || input.down(GLFW_KEY_RIGHT_CONTROL))
-        move_vertical(-move);
-
-    // Mouse
-    glm::vec2 mouse_delta = input.mouse_delta();
-
-    rotate(-mouse_delta.x * (ang_speed / 40000.0), -mouse_delta.y * (ang_speed / 40000.0));
+    return glm::vec3(std::cos(config.yaw), 0.0f, -std::sin(config.yaw));
 }
 
-void Camera::move_forward(float distance)
-{
-    // Camera forward vector points at -z.
-    glm::vec3 forward(-std::sin(yaw) * std::cos(pitch), 0.0f, -std::cos(yaw) * std::cos(pitch));
+glm::vec3 Camera::get_up() const { return glm::cross(get_right(), get_forward()); }
 
-    position += forward * distance;
+void Camera::set_position(const glm::vec3 &pos) { config.position = pos; }
+
+void Camera::set_rotation(float yaw, float pitch)
+{
+    config.yaw = yaw;
+    config.pitch = glm::clamp(pitch, -config.pitch_limit, config.pitch_limit);
 }
 
-void Camera::move_side(float distance)
+void Camera::look_at(const glm::vec3 &target)
 {
-    // Camera right vector points at +x.
-    glm::vec3 right(std::cos(yaw), 0.0f, -std::sin(yaw));
-    position += right * distance;
+    glm::vec3 diff = target - config.position;
+    float len = glm::length(diff);
+    if (len < 1e-6f)
+        return;
+
+    glm::vec3 dir = diff / len;
+    set_rotation(std::atan2(-dir.x, -dir.z), std::asin(glm::clamp(dir.y, -1.0f, 1.0f)));
 }
 
-void Camera::move_vertical(float distance) { position.y += distance; }
+void Camera::move(const glm::vec3 &delta) { config.position += delta; }
 
-void Camera::rotate(float dYaw, float dPitch)
+void Camera::rotate(float d_yaw, float d_pitch)
 {
-    const float limit = glm::radians(89.0f);
-
-    yaw += dYaw;
-    pitch = glm::clamp(pitch + dPitch, -limit, limit);
+    set_rotation(config.yaw + d_yaw, config.pitch + d_pitch);
 }
+
+CameraConfig &Camera::get_config() { return config; }
+
+const CameraConfig &Camera::get_config() const { return config; }
 
 } // namespace engine
