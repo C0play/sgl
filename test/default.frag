@@ -132,7 +132,7 @@ vec3 calc_diffused(vec3 normal, vec3 light_dir, vec3 light_color)
 vec3 calc_specular(vec3 normal, vec3 light_dir, vec3 light_color)
 {
     vec3 eye_dir = normalize(uCameraPos - vPos);
-    vec3 reflected_light = reflect(-light_dir, normal);
+    vec3 reflected_light = reflect(-normalize(light_dir), normal);
 
     float cosine = max(dot(eye_dir, reflected_light), 0.0);
     float strength = pow(cosine, 16);

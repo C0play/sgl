@@ -126,6 +126,9 @@ void Renderer::draw(const FrameContext &context)
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     glEnable(GL_DEPTH_TEST);
 
+    glEnable(GL_CULL_FACE);
+    glCullFace(GL_BACK);
+
     glDisable(GL_BLEND);
     glDepthMask(GL_TRUE);
 
@@ -147,7 +150,7 @@ void Renderer::sort_opaque_requests()
         opaque_requests.begin(),
         opaque_requests.end(),
         [](const RenderRequest &a, const RenderRequest &b) {
-            return std::tie(a.shader, a.mesh) > std::tie(b.shader, b.mesh);
+            return std::tie(a.shader, a.mesh) < std::tie(b.shader, b.mesh);
         }
     );
 }
@@ -159,7 +162,7 @@ void Renderer::sort_transparent_requests(const FrameContext &context)
         transparent_requests.begin(),
         transparent_requests.end(),
         [&camera_pos](const RenderRequest &a, const RenderRequest &b) {
-            return glm::length(glm::vec3(a.model[3]) - camera_pos) <
+            return glm::length(glm::vec3(a.model[3]) - camera_pos) >
                    glm::length(glm::vec3(b.model[3]) - camera_pos);
         }
     );
