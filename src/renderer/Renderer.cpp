@@ -87,9 +87,6 @@ void Renderer::submit(
 
 void Renderer::draw(const FrameContext &context)
 {
-    if (opaque_requests.empty())
-        return;
-
     sort_opaque_requests();
     sort_transparent_requests(context);
 
@@ -137,6 +134,9 @@ void Renderer::sort_transparent_requests(const FrameContext &context)
 
 void Renderer::process_requests(const FrameContext &context, std::vector<RenderRequest> &requests)
 {
+    if (requests.empty())
+        return;
+
     RenderRequest *prev = &requests[0];
 
     for (RenderRequest &req : requests)
