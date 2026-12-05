@@ -7,8 +7,8 @@ LDLIBS := -lGL -lglfw
 
 TARGET := build/engine
 
-SRCS_CPP := $(shell find src test libs -type f -name '*.cpp' 2>/dev/null)
-SRCS_C   := $(shell find src test libs -type f -name '*.c' 2>/dev/null)
+SRCS_CPP := $(shell find src example libs -type f -name '*.cpp' 2>/dev/null)
+SRCS_C   := $(shell find src example libs -type f -name '*.c' 2>/dev/null)
 
 OBJS := $(SRCS_CPP:%.cpp=build/%.o) $(SRCS_C:%.c=build/%.o)
 DEPS := $(OBJS:.o=.d)

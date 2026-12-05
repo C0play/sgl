@@ -46,8 +46,8 @@ int main()
 
     engine::Renderer renderer;
 
-    engine::Shader default_shader("test/default.vert", "test/default.frag");
-    engine::Shader light_shader("test/default.vert", "test/light.frag");
+    engine::Shader default_shader("example/default.vert", "example/default.frag");
+    engine::Shader light_shader("example/default.vert", "example/light.frag");
 
     std::vector<engine::Material> cube_material = {
         // {.color = {0.51f, 0.35f, 1.0f}},
