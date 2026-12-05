@@ -120,7 +120,7 @@ int main()
         window.poll_events();
         camera.update(window.input(), dt);
 
-        for (auto &[pos, colo, linear, quadratic] : lights)
+        for (auto &[pos, color, linear, quadratic] : lights)
         {
             if (pos.w > 0.5f)
                 continue;

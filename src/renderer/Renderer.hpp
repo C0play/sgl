@@ -61,11 +61,16 @@ class Renderer
     void draw(const FrameContext &context);
 
   private:
-    std::vector<RenderRequest> requests;
+    std::vector<RenderRequest> opaque_requests;
+    std::vector<RenderRequest> transparent_requests;
     std::vector<InstanceData> instances;
     unsigned int instance_vbo = 0;
 
-    void sort_requests();
+    void process_requests(const FrameContext &context, std::vector<RenderRequest> &requests);
+
+    void sort_opaque_requests();
+    void sort_transparent_requests(const FrameContext &context);
+
     void draw_batch(const RenderRequest &req, const FrameContext &context);
 };
 } // namespace engine

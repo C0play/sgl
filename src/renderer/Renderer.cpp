@@ -2,6 +2,7 @@
 #include <cstddef>
 #include <format>
 #include <glm/ext/vector_float3.hpp>
+#include <glm/geometric.hpp>
 #include <glm/matrix.hpp>
 #include <tuple>
 #include <vector>
@@ -70,16 +71,58 @@ void Renderer::submit(
     const Mesh &mesh, const Material &material, const Shader &shader, const glm::mat4 &model
 )
 {
-    requests.push_back({.mesh = &mesh, .shader = &shader, .material = &material, .model = model});
+    if (material.color.a < 1.0f)
+    {
+        transparent_requests.push_back(
+            {.mesh = &mesh, .shader = &shader, .material = &material, .model = model}
+        );
+    }
+    else
+    {
+        opaque_requests.push_back(
+            {.mesh = &mesh, .shader = &shader, .material = &material, .model = model}
+        );
+    }
 }
 
 void Renderer::draw(const FrameContext &context)
 {
-    if (requests.empty())
+    if (opaque_requests.empty())
         return;
 
-    sort_requests();
+    sort_opaque_requests();
+    sort_transparent_requests(context);
 
+    process_requests(context, opaque_requests);
+    process_requests(context, transparent_requests);
+}
+
+void Renderer::sort_opaque_requests()
+{
+    std::sort(
+        opaque_requests.begin(),
+        opaque_requests.end(),
+        [](const RenderRequest &a, const RenderRequest &b) {
+            return std::tie(a.shader, a.mesh) > std::tie(b.shader, b.mesh);
+        }
+    );
+}
+
+void Renderer::sort_transparent_requests(const FrameContext &context)
+{
+    const glm::vec3 &camera_pos = context.camera_pos;
+    std::sort(
+        opaque_requests.begin(),
+        opaque_requests.end(),
+        [&camera_pos](const RenderRequest &a, const RenderRequest &b) {
+            return glm::length(glm::vec3(a.model[3]) - camera_pos) <
+                   glm::length(glm::vec3(b.model[3]) - camera_pos);
+        }
+    );
+}
+
+void Renderer::process_requests(const FrameContext &context, std::vector<RenderRequest> &requests)
+{
     RenderRequest *prev = &requests[0];
 
     for (RenderRequest &req : requests)
@@ -100,13 +143,6 @@ void Renderer::draw(const FrameContext &context)
     draw_batch(*prev, context);
     requests.clear();
     instances.clear();
-}
-
-void Renderer::sort_requests()
-{
-    std::sort(requests.begin(), requests.end(), [](const RenderRequest &a, const RenderRequest &b) {
-        return std::tie(a.shader, a.mesh) < std::tie(b.shader, b.mesh);
-    });
 }
 
 void Renderer::draw_batch(const RenderRequest &req, const FrameContext &context)
