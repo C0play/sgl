@@ -3,64 +3,85 @@
 #include <cmath>
 #include <glm/ext/quaternion_geometric.hpp>
 #include <glm/ext/scalar_constants.hpp>
+#include <glm/geometric.hpp>
+#include <utility>
 #include <vector>
+
+namespace
+{
+
+void push_triangle(
+    std::vector<unsigned int> &indices, unsigned int a, unsigned int b, unsigned int c, bool reverse
+)
+{
+    if (reverse)
+    {
+        std::swap(b, c);
+    }
+    indices.push_back(a);
+    indices.push_back(b);
+    indices.push_back(c);
+}
+
+} // namespace
 
 namespace engine::shape
 {
 
-Mesh make_cube()
+Mesh make_cube(bool reverse_normals)
 {
-    const std::vector<Vertex> vertices = {
-        // back (-Z)
-        {{0.5f, -0.5f, -0.5f}, {0.0f, 0.0f, -1.0f}, {0.0f, 0.0f}},
-        {{-0.5f, -0.5f, -0.5f}, {0.0f, 0.0f, -1.0f}, {1.0f, 0.0f}},
-        {{-0.5f, 0.5f, -0.5f}, {0.0f, 0.0f, -1.0f}, {1.0f, 1.0f}},
-        {{0.5f, 0.5f, -0.5f}, {0.0f, 0.0f, -1.0f}, {0.0f, 1.0f}},
-        // front (+Z)
-        {{-0.5f, -0.5f, 0.5f}, {0.0f, 0.0f, 1.0f}, {0.0f, 0.0f}},
-        {{0.5f, -0.5f, 0.5f}, {0.0f, 0.0f, 1.0f}, {1.0f, 0.0f}},
-        {{0.5f, 0.5f, 0.5f}, {0.0f, 0.0f, 1.0f}, {1.0f, 1.0f}},
-        {{-0.5f, 0.5f, 0.5f}, {0.0f, 0.0f, 1.0f}, {0.0f, 1.0f}},
-        // left (-X)
-        {{-0.5f, -0.5f, -0.5f}, {-1.0f, 0.0f, 0.0f}, {0.0f, 0.0f}},
-        {{-0.5f, -0.5f, 0.5f}, {-1.0f, 0.0f, 0.0f}, {1.0f, 0.0f}},
-        {{-0.5f, 0.5f, 0.5f}, {-1.0f, 0.0f, 0.0f}, {1.0f, 1.0f}},
-        {{-0.5f, 0.5f, -0.5f}, {-1.0f, 0.0f, 0.0f}, {0.0f, 1.0f}},
-        // right (+X)
-        {{0.5f, -0.5f, 0.5f}, {1.0f, 0.0f, 0.0f}, {0.0f, 0.0f}},
-        {{0.5f, -0.5f, -0.5f}, {1.0f, 0.0f, 0.0f}, {1.0f, 0.0f}},
-        {{0.5f, 0.5f, -0.5f}, {1.0f, 0.0f, 0.0f}, {1.0f, 1.0f}},
-        {{0.5f, 0.5f, 0.5f}, {1.0f, 0.0f, 0.0f}, {0.0f, 1.0f}},
-        // top (+Y)
-        {{-0.5f, 0.5f, 0.5f}, {0.0f, 1.0f, 0.0f}, {0.0f, 0.0f}},
-        {{0.5f, 0.5f, 0.5f}, {0.0f, 1.0f, 0.0f}, {1.0f, 0.0f}},
-        {{0.5f, 0.5f, -0.5f}, {0.0f, 1.0f, 0.0f}, {1.0f, 1.0f}},
-        {{-0.5f, 0.5f, -0.5f}, {0.0f, 1.0f, 0.0f}, {0.0f, 1.0f}},
-        // bottom (-Y)
-        {{-0.5f, -0.5f, -0.5f}, {0.0f, -1.0f, 0.0f}, {0.0f, 0.0f}},
-        {{0.5f, -0.5f, -0.5f}, {0.0f, -1.0f, 0.0f}, {1.0f, 0.0f}},
-        {{0.5f, -0.5f, 0.5f}, {0.0f, -1.0f, 0.0f}, {1.0f, 1.0f}},
-        {{-0.5f, -0.5f, 0.5f}, {0.0f, -1.0f, 0.0f}, {0.0f, 1.0f}},
+    std::vector<Vertex> vertices;
+    vertices.reserve(24);
+
+    std::vector<unsigned int> indices;
+    indices.reserve(36);
+
+    const float normal_sign = reverse_normals ? -1.0f : 1.0f;
+    const std::vector<glm::vec2> corners = {
+        {0.0f, 0.0f},
+        {1.0f, 0.0f},
+        {1.0f, 1.0f},
+        {0.0f, 1.0f},
     };
 
-    const std::vector<unsigned int> indices = {
-        0,  1,  2,  2,  3,  0,  // back
-        4,  5,  6,  6,  7,  4,  // front
-        8,  9,  10, 10, 11, 8,  // left
-        12, 13, 14, 14, 15, 12, // right
-        16, 17, 18, 18, 19, 16, // top
-        20, 21, 22, 22, 23, 20, // bottom
-    };
+    for (int axis = 0; axis < 3; ++axis)
+    {
+        for (float sign : {-1.0f, 1.0f})
+        {
+            glm::vec3 face_normal(0.0f);
+            face_normal[axis] = sign;
+
+            glm::vec3 up = (axis == 1) ? glm::vec3(0.0f, 0.0f, -sign) : glm::vec3(0.0f, 1.0f, 0.0f);
+            glm::vec3 right = glm::cross(up, face_normal);
+
+            const int base = vertices.size();
+
+            for (const glm::vec2 &uv : corners)
+            {
+                const float u = uv.x - 0.5f;
+                const float v = uv.y - 0.5f;
+                vertices.push_back({
+                    .pos = 0.5f * face_normal + u * right + v * up,
+                    .nrm = normal_sign * face_normal,
+                    .tex = uv,
+                });
+            }
+
+            push_triangle(indices, base, base + 1, base + 2, reverse_normals);
+            push_triangle(indices, base + 2, base + 3, base, reverse_normals);
+        }
+    }
 
     return Mesh(vertices, indices);
 }
 
-Mesh make_sphere(int stacks, int sectors)
+Mesh make_sphere(int stacks, int sectors, bool reverse_normals)
 {
     std::vector<Vertex> vertices;
     vertices.reserve((stacks + 1) * (sectors + 1) * 3);
 
     const float radius = 1.0;
+    const float normal_sign = reverse_normals ? -1.0f : 1.0f;
     const float pi = glm::pi<float>();
     const float sector_step = 2.0f * pi / (float)(sectors);
     const float stack_step = pi / (float)(stacks);
@@ -78,7 +99,7 @@ Mesh make_sphere(int stacks, int sectors)
             float x = xy * std::cos(sector_angle);
             float y = xy * std::sin(sector_angle);
 
-            vertices.push_back({.pos = {x, z, -y}, .nrm = {x, z, -y}});
+            vertices.push_back({.pos = {x, z, -y}, .nrm = normal_sign * glm::vec3{x, z, -y}});
         }
     }
 
@@ -99,16 +120,12 @@ Mesh make_sphere(int stacks, int sectors)
             // 2 triangles per sector excluding first and last stacks.
             if (i != 0)
             {
-                indices.push_back(k1);
-                indices.push_back(k2);
-                indices.push_back(k1 + 1);
+                push_triangle(indices, k1, k2, k1 + 1, reverse_normals);
             }
 
             if (i != (stacks - 1))
             {
-                indices.push_back(k1 + 1);
-                indices.push_back(k2);
-                indices.push_back(k2 + 1);
+                push_triangle(indices, k1 + 1, k2, k2 + 1, reverse_normals);
             }
         }
     }
