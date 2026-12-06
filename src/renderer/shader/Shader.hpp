@@ -14,12 +14,12 @@ class Shader
     Shader(std::string vertex, std::string fragment);
     ~Shader();
 
-    void set_mat4(const std::string &name, const glm::mat4 &M) const;
-    void set_int(const std::string &name, int val) const;
-    void set_float(const std::string &name, float val) const;
-    void set_vec3(const std::string &name, const glm::vec3 &v) const;
-    void set_vec3(const std::string &name, const std::vector<glm::vec3> &data) const;
-    void set_vec4(const std::string &name, const glm::vec4 &v) const;
+    void set(const std::string &name, const glm::mat4 &M) const;
+    void set(const std::string &name, int val) const;
+    void set(const std::string &name, float val) const;
+    void set(const std::string &name, const glm::vec3 &v) const;
+    void set(const std::string &name, const std::vector<glm::vec3> &vectors) const;
+    void set(const std::string &name, const glm::vec4 &v) const;
     // TODO: add uniform setters
 
     void use() const;

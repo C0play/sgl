@@ -73,7 +73,7 @@ Shader::~Shader() { glDeleteProgram(program_id); }
 
 void Shader::use() const { glUseProgram(program_id); }
 
-void Shader::set_mat4(const std::string &name, const glm::mat4 &M) const
+void Shader::set(const std::string &name, const glm::mat4 &M) const
 {
     auto it = uniforms.find(name);
     if (it == uniforms.end())
@@ -81,7 +81,7 @@ void Shader::set_mat4(const std::string &name, const glm::mat4 &M) const
     glProgramUniformMatrix4fv(program_id, it->second, 1, GL_FALSE, glm::value_ptr(M));
 }
 
-void Shader::set_int(const std::string &name, int val) const
+void Shader::set(const std::string &name, int val) const
 {
     auto it = uniforms.find(name);
     if (it == uniforms.end())
@@ -89,7 +89,7 @@ void Shader::set_int(const std::string &name, int val) const
     glProgramUniform1i(program_id, it->second, val);
 }
 
-void Shader::set_float(const std::string &name, float val) const
+void Shader::set(const std::string &name, float val) const
 {
     auto it = uniforms.find(name);
     if (it == uniforms.end())
@@ -97,7 +97,7 @@ void Shader::set_float(const std::string &name, float val) const
     glProgramUniform1f(program_id, it->second, val);
 }
 
-void Shader::set_vec3(const std::string &name, const glm::vec3 &v) const
+void Shader::set(const std::string &name, const glm::vec3 &v) const
 {
     auto it = uniforms.find(name);
     if (it == uniforms.end())
@@ -105,7 +105,7 @@ void Shader::set_vec3(const std::string &name, const glm::vec3 &v) const
     glProgramUniform3fv(program_id, it->second, 1, glm::value_ptr(v));
 }
 
-void Shader::set_vec4(const std::string &name, const glm::vec4 &v) const
+void Shader::set(const std::string &name, const glm::vec4 &v) const
 {
     auto it = uniforms.find(name);
     if (it == uniforms.end())
@@ -113,7 +113,7 @@ void Shader::set_vec4(const std::string &name, const glm::vec4 &v) const
     glProgramUniform4fv(program_id, it->second, 1, glm::value_ptr(v));
 }
 
-void Shader::set_vec3(const std::string &name, const std::vector<glm::vec3> &data) const
+void Shader::set(const std::string &name, const std::vector<glm::vec3> &vectors) const
 {
     auto it = uniforms.find(name);
     if (it == uniforms.end())
@@ -122,8 +122,8 @@ void Shader::set_vec3(const std::string &name, const std::vector<glm::vec3> &dat
     glProgramUniform3fv(
         program_id,
         it->second,
-        data.size(),
-        reinterpret_cast<const float *>(data.data())
+        vectors.size(),
+        reinterpret_cast<const float *>(vectors.data())
     );
 }
 

@@ -56,31 +56,31 @@ void set_light(
     const engine::Shader &shader, const std::string &pref, const engine::DirectionalLight &light
 )
 {
-    shader.set_vec3(pref + "direction", light.direction);
-    shader.set_vec3(pref + "color", light.color);
+    shader.set(pref + "direction", light.direction);
+    shader.set(pref + "color", light.color);
 }
 
 void set_light(
     const engine::Shader &shader, const std::string &pref, const engine::PointLight &light
 )
 {
-    shader.set_vec3(pref + "pos", light.pos);
-    shader.set_vec3(pref + "color", light.color);
-    shader.set_float(pref + "linear", light.linear);
-    shader.set_float(pref + "quadratic", light.quadratic);
+    shader.set(pref + "pos", light.pos);
+    shader.set(pref + "color", light.color);
+    shader.set(pref + "linear", light.linear);
+    shader.set(pref + "quadratic", light.quadratic);
 }
 
 void set_light(
     const engine::Shader &shader, const std::string &pref, const engine::SpotLight &light
 )
 {
-    shader.set_vec3(pref + "pos", light.pos);
-    shader.set_vec3(pref + "direction", light.direction);
-    shader.set_vec3(pref + "color", light.color);
-    shader.set_float(pref + "linear", light.linear);
-    shader.set_float(pref + "quadratic", light.quadratic);
-    shader.set_float(pref + "inner_cutoff", light.inner_cutoff);
-    shader.set_float(pref + "outer_cutoff", light.outer_cutoff);
+    shader.set(pref + "pos", light.pos);
+    shader.set(pref + "direction", light.direction);
+    shader.set(pref + "color", light.color);
+    shader.set(pref + "linear", light.linear);
+    shader.set(pref + "quadratic", light.quadratic);
+    shader.set(pref + "inner_cutoff", light.inner_cutoff);
+    shader.set(pref + "outer_cutoff", light.outer_cutoff);
 }
 
 template <typename T>
@@ -91,7 +91,7 @@ void set_lights(
     const std::vector<T> &lights
 )
 {
-    shader.set_int(std::string(uniform_count_name), static_cast<int>(lights.size()));
+    shader.set(std::string(uniform_count_name), static_cast<int>(lights.size()));
     for (size_t i = 0; i < lights.size(); ++i)
         set_light(shader, std::format("{}[{}].", uniform_array_name, i), lights[i]);
 }
@@ -245,9 +245,9 @@ void Renderer3D::draw_batch(const RenderRequest3D &req, const FrameContext3D &co
     );
 
     req.shader->use();
-    req.shader->set_float("uTime", context.time);
-    req.shader->set_mat4("uViewProjectionMatrix", context.view_projection);
-    req.shader->set_vec3("uCameraPos", context.camera_pos);
+    req.shader->set("uTime", context.time);
+    req.shader->set("uViewProjectionMatrix", context.view_projection);
+    req.shader->set("uCameraPos", context.camera_pos);
     set_lights(*req.shader, "uDirectionalLights", "uDirectionalLightCount", context.dir_lights);
     set_lights(*req.shader, "uPointLights", "uPointLightCount", context.point_lights);
     set_lights(*req.shader, "uSpotLights", "uSpotLightCount", context.spot_lights);
@@ -334,7 +334,7 @@ void RendererUI::draw(float viewport_width, float viewport_height)
     );
 
     shader->use();
-    shader->set_mat4("uProjectionMatrix", glm::ortho(0.0f, viewport_width, viewport_height, 0.0f));
+    shader->set("uProjectionMatrix", glm::ortho(0.0f, viewport_width, viewport_height, 0.0f));
 
     glDrawElementsInstanced(
         GL_TRIANGLES,

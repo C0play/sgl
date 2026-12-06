@@ -11,8 +11,7 @@ enum class Projection
     Orthographic,
 };
 
-struct CameraConfig
-{
+struct CameraConfig {
     glm::vec3 position = {0.0f, 0.0f, 0.0f};
     float yaw = 0.0f;   // radians
     float pitch = 0.0f; // radians
