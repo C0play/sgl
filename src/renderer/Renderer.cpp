@@ -118,7 +118,7 @@ void Renderer3D::submit(
     }
 }
 
-void Renderer3D::draw(const FrameContext &context)
+void Renderer3D::draw(const FrameContext3D &context)
 {
     sort_opaque_requests();
     sort_transparent_requests(context);
@@ -147,20 +147,20 @@ void Renderer3D::sort_opaque_requests()
     std::sort(
         opaque_requests.begin(),
         opaque_requests.end(),
-        [](const RenderRequest &a, const RenderRequest &b) {
+        [](const RenderRequest3D &a, const RenderRequest3D &b) {
             return std::tie(a.material->double_sided, a.shader, a.mesh) <
                    std::tie(b.material->double_sided, b.shader, b.mesh);
         }
     );
 }
 
-void Renderer3D::sort_transparent_requests(const FrameContext &context)
+void Renderer3D::sort_transparent_requests(const FrameContext3D &context)
 {
     const glm::vec3 &camera_pos = context.camera_pos;
     std::sort(
         transparent_requests.begin(),
         transparent_requests.end(),
-        [&camera_pos](const RenderRequest &a, const RenderRequest &b) {
+        [&camera_pos](const RenderRequest3D &a, const RenderRequest3D &b) {
             glm::vec3 da = glm::vec3(a.model[3]) - camera_pos;
             glm::vec3 db = glm::vec3(b.model[3]) - camera_pos;
             return glm::dot(da, da) > glm::dot(db, db);
@@ -168,14 +168,16 @@ void Renderer3D::sort_transparent_requests(const FrameContext &context)
     );
 }
 
-void Renderer3D::process_requests(const FrameContext &context, std::vector<RenderRequest> &requests)
+void Renderer3D::process_requests(
+    const FrameContext3D &context, std::vector<RenderRequest3D> &requests
+)
 {
     if (requests.empty())
         return;
 
-    RenderRequest *prev = &requests[0];
+    RenderRequest3D *prev = &requests[0];
 
-    for (RenderRequest &req : requests)
+    for (RenderRequest3D &req : requests)
     {
         if (not prev->same_batch(req))
         {
@@ -195,7 +197,7 @@ void Renderer3D::process_requests(const FrameContext &context, std::vector<Rende
     instances.clear();
 }
 
-void Renderer3D::draw_batch(const RenderRequest &req, const FrameContext &context)
+void Renderer3D::draw_batch(const RenderRequest3D &req, const FrameContext3D &context)
 {
 
     req.mesh->bind();
@@ -208,24 +210,34 @@ void Renderer3D::draw_batch(const RenderRequest &req, const FrameContext &contex
     glBindBuffer(GL_ARRAY_BUFFER, instance_vbo);
     glBufferData(
         GL_ARRAY_BUFFER,
-        instances.size() * sizeof(InstanceData),
+        instances.size() * sizeof(InstanceData3D),
         instances.data(),
         GL_STREAM_DRAW
     );
 
-    set_mat_attribute(attrib::MODEL_MAT, 4, sizeof(InstanceData), offsetof(InstanceData, model));
-    set_mat_attribute(attrib::NORMAL_MAT, 3, sizeof(InstanceData), offsetof(InstanceData, normal));
+    set_mat_attribute(
+        attrib::MODEL_MAT,
+        4,
+        sizeof(InstanceData3D),
+        offsetof(InstanceData3D, model)
+    );
+    set_mat_attribute(
+        attrib::NORMAL_MAT,
+        3,
+        sizeof(InstanceData3D),
+        offsetof(InstanceData3D, normal)
+    );
     set_vec_attribute(
         attrib::MATERIAL_COLOR,
         4,
-        sizeof(InstanceData),
-        offsetof(InstanceData, color)
+        sizeof(InstanceData3D),
+        offsetof(InstanceData3D, color)
     );
     set_vec_attribute(
         attrib::MATERIAL_SHININESS,
         1,
-        sizeof(InstanceData),
-        offsetof(InstanceData, shininess)
+        sizeof(InstanceData3D),
+        offsetof(InstanceData3D, shininess)
     );
 
     req.shader->use();

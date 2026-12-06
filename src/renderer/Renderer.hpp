@@ -11,21 +11,21 @@
 namespace engine
 {
 
-struct RenderRequest
+struct RenderRequest3D
 {
     const Mesh *mesh;
     const Shader *shader;
     const Material *material;
     glm::mat4 model;
 
-    bool same_batch(const RenderRequest &other) const
+    bool same_batch(const RenderRequest3D &other) const
     {
         return this->mesh == other.mesh and this->shader == other.shader and
                this->material->double_sided == other.material->double_sided;
     }
 };
 
-struct FrameContext
+struct FrameContext3D
 {
     const glm::mat4 &view_projection;
     const glm::vec3 &camera_pos;
@@ -35,7 +35,7 @@ struct FrameContext
     float time = 0.0f;
 };
 
-struct InstanceData
+struct InstanceData3D
 {
     glm::mat4 model;
     glm::mat3 normal;
@@ -55,20 +55,19 @@ class Renderer3D
     void submit(
         const Mesh &mesh, const Material &material, const Shader &shader, const glm::mat4 &model
     );
-    void draw(const FrameContext &context);
+    void draw(const FrameContext3D &context);
 
   private:
-    std::vector<RenderRequest> opaque_requests;
-    std::vector<RenderRequest> transparent_requests;
-    std::vector<InstanceData> instances;
+    std::vector<RenderRequest3D> opaque_requests;
+    std::vector<RenderRequest3D> transparent_requests;
+    std::vector<InstanceData3D> instances;
     unsigned int instance_vbo = 0;
 
-    void process_requests(const FrameContext &context, std::vector<RenderRequest> &requests);
+    void process_requests(const FrameContext3D &context, std::vector<RenderRequest3D> &requests);
 
     void sort_opaque_requests();
-    void sort_transparent_requests(const FrameContext &context);
+    void sort_transparent_requests(const FrameContext3D &context);
 
-    void draw_batch(const RenderRequest &req, const FrameContext &context);
+    void draw_batch(const RenderRequest3D &req, const FrameContext3D &context);
 };
-
 } // namespace engine
