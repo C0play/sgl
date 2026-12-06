@@ -1,6 +1,6 @@
 #pragma once
 
-#include "renderer/mesh/Mesh.hpp"
+#include "renderer/object/Mesh.hpp"
 
 namespace engine::shape
 {

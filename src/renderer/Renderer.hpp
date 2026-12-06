@@ -4,18 +4,12 @@
 #include <vector>
 
 #include "renderer/Lights.hpp"
-#include "renderer/mesh/Mesh.hpp"
+#include "renderer/object/Material.hpp"
+#include "renderer/object/Mesh.hpp"
 #include "shader/Shader.hpp"
 
 namespace engine
 {
-
-struct Material
-{
-    glm::vec4 color;
-    float shininess = 0.3f;
-    bool double_sided = false;
-};
 
 struct RenderRequest
 {

@@ -11,7 +11,7 @@
 #include "camera/Camera.hpp"
 #include "camera/FreeCamController.hpp"
 #include "renderer/Renderer.hpp"
-#include "renderer/mesh/Mesh.hpp"
+#include "renderer/object/Mesh.hpp"
 #include "renderer/shader/Shader.hpp"
 #include "renderer/shapes/Shapes.hpp"
 #include "window/Window.hpp"
