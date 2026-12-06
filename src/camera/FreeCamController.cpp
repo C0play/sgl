@@ -8,7 +8,7 @@ namespace engine
 
 FreeCamController::FreeCamController(const FreeCamConfig &config) : config(config) {}
 
-void FreeCamController::update(Camera &camera, const Input &input, float dt) const
+void FreeCamController::update_keyboard(Camera &camera, const Input &input, float dt) const
 {
     float speed = config.move_speed;
     if (input.down(config.key_sprint))
@@ -47,7 +47,10 @@ void FreeCamController::update(Camera &camera, const Input &input, float dt) con
 
     if (glm::dot(dir, dir) > 0.0f)
         camera.move(glm::normalize(dir) * move);
+}
 
+void FreeCamController::update_mouse(Camera &camera, const Input &input, float dt) const
+{
     const glm::vec2 mouse_delta = input.mouse_delta();
     const float sens = glm::radians(config.mouse_sensitivity);
     camera.rotate(-mouse_delta.x * sens, -mouse_delta.y * sens);

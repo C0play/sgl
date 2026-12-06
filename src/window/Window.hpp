@@ -21,9 +21,12 @@ class Window
     void swap_buffers();
     void poll_events();
 
+    void set_capture_cursor(bool capture_cursor);
+    bool is_cursor_captured();
+
     float get_aspect();
-    float get_width();
-    float get_height();
+    int get_width();
+    int get_height();
     const Input &input();
 
     void set_viewport(int width, int height);
@@ -32,7 +35,8 @@ class Window
     GLFWwindow *window = nullptr;
     Input input_;
 
-    float width;
-    float height;
+    bool capture_cursor = true;
+    int width;
+    int height;
 };
 } // namespace engine

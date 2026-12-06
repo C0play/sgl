@@ -8,8 +8,7 @@
 namespace engine
 {
 
-struct FreeCamConfig
-{
+struct FreeCamConfig {
     float move_speed = 4.0f;
     float sprint_multiplier = 2.5f;
     float turn_speed = 45.0f;        // degrees/s for keyboard turning
@@ -35,7 +34,8 @@ class FreeCamController
   public:
     explicit FreeCamController(const FreeCamConfig &config = {});
 
-    void update(Camera &camera, const Input &input, float dt) const;
+    void update_keyboard(Camera &camera, const Input &input, float dt) const;
+    void update_mouse(Camera &camera, const Input &input, float dt) const;
 
     FreeCamConfig &get_config();
     const FreeCamConfig &get_config() const;

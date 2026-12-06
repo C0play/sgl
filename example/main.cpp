@@ -121,14 +121,21 @@ int main()
     }
 
     double last_time = glfwGetTime();
-    while (not window.should_close() and not window.input().down(GLFW_KEY_ESCAPE))
+    while (not window.should_close())
     {
         double now = glfwGetTime();
         float dt = (float)(now - last_time);
         last_time = now;
 
         window.poll_events();
-        camera_controller.update(camera, window.input(), dt);
+
+        if (window.input().pressed(GLFW_KEY_ESCAPE))
+            window.set_capture_cursor(not window.is_cursor_captured());
+
+        if (window.is_cursor_captured())
+            camera_controller.update_mouse(camera, window.input(), dt);
+        camera_controller.update_keyboard(camera, window.input(), dt);
+
         spot_lights[0].pos = camera.get_position();
         spot_lights[0].direction = camera.get_forward();
 
