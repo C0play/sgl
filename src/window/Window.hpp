@@ -22,6 +22,8 @@ class Window
     void poll_events();
 
     float get_aspect();
+    float get_width();
+    float get_height();
     const Input &input();
 
     void set_viewport(int width, int height);
@@ -30,6 +32,7 @@ class Window
     GLFWwindow *window = nullptr;
     Input input_;
 
-    float aspect;
+    float width;
+    float height;
 };
 } // namespace engine

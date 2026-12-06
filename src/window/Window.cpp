@@ -15,7 +15,8 @@ Window::Window(int width, int height, std::string title)
 {
     engine::Context::init();
 
-    aspect = (float)width / (float)height;
+    this->width = (float)width;
+    this->height = (float)height;
 
     glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 4);
     glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 6);
@@ -75,14 +76,17 @@ void Window::poll_events()
     glfwPollEvents();
 }
 
-float Window::get_aspect() { return aspect; }
+float Window::get_aspect() { return width / height; }
+float Window::get_width() { return width; }
+float Window::get_height() { return height; }
 
 const Input &Window::input() { return input_; }
 
 void Window::set_viewport(int width, int height)
 {
     glViewport(0, 0, width, height);
-    aspect = (float)width / (float)height;
+    this->width = (float)width;
+    this->height = (float)height;
 }
 
 } // namespace engine
