@@ -1,4 +1,5 @@
 #include "Shapes.hpp"
+#include "renderer/object/Mesh.hpp"
 
 #include <cmath>
 #include <glm/ext/quaternion_geometric.hpp>
@@ -71,6 +72,25 @@ Mesh make_cube(bool reverse_normals)
             push_triangle(indices, base + 2, base + 3, base, reverse_normals);
         }
     }
+
+    return Mesh(vertices, indices);
+}
+
+Mesh make_quad()
+{
+    std::vector<Vertex> vertices;
+    vertices.reserve(4);
+
+    std::vector<unsigned int> indices;
+    indices.reserve(6);
+
+    vertices.push_back({.pos = {0.0f, 0.0f, 0.0f}, .nrm = {0.0f, 0.0f, 1.0f}, .tex = {0.0f, 0.0f}});
+    vertices.push_back({.pos = {1.0f, 0.0f, 0.0f}, .nrm = {0.0f, 0.0f, 1.0f}, .tex = {1.0f, 0.0f}});
+    vertices.push_back({.pos = {1.0f, 1.0f, 0.0f}, .nrm = {0.0f, 0.0f, 1.0f}, .tex = {1.0f, 1.0f}});
+    vertices.push_back({.pos = {0.0f, 1.0f, 0.0f}, .nrm = {0.0f, 0.0f, 1.0f}, .tex = {0.0f, 1.0f}});
+
+    push_triangle(indices, 0, 1, 2, false);
+    push_triangle(indices, 2, 3, 0, false);
 
     return Mesh(vertices, indices);
 }
