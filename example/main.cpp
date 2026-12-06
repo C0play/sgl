@@ -44,7 +44,7 @@ int main()
         .turn_speed = 45.0f,
     });
 
-    engine::Renderer renderer;
+    engine::Renderer3D renderer;
 
     engine::Shader default_shader("example/default.vert", "example/default.frag");
     engine::Shader light_shader("example/default.vert", "example/light.frag");

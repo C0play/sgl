@@ -43,14 +43,14 @@ struct InstanceData
     float shininess;
 };
 
-class Renderer
+class Renderer3D
 {
   public:
-    Renderer();
-    ~Renderer();
+    Renderer3D();
+    ~Renderer3D();
 
-    Renderer(const Renderer &) = delete;
-    Renderer &operator=(const Renderer &) = delete;
+    Renderer3D(const Renderer3D &) = delete;
+    Renderer3D &operator=(const Renderer3D &) = delete;
 
     void submit(
         const Mesh &mesh, const Material &material, const Shader &shader, const glm::mat4 &model
@@ -70,4 +70,5 @@ class Renderer
 
     void draw_batch(const RenderRequest &req, const FrameContext &context);
 };
+
 } // namespace engine

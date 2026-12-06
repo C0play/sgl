@@ -97,10 +97,10 @@ void set_lights(
 namespace engine
 {
 
-Renderer::Renderer() { glGenBuffers(1, &instance_vbo); }
-Renderer::~Renderer() { glDeleteBuffers(1, &instance_vbo); }
+Renderer3D::Renderer3D() { glGenBuffers(1, &instance_vbo); }
+Renderer3D::~Renderer3D() { glDeleteBuffers(1, &instance_vbo); }
 
-void Renderer::submit(
+void Renderer3D::submit(
     const Mesh &mesh, const Material &material, const Shader &shader, const glm::mat4 &model
 )
 {
@@ -118,7 +118,7 @@ void Renderer::submit(
     }
 }
 
-void Renderer::draw(const FrameContext &context)
+void Renderer3D::draw(const FrameContext &context)
 {
     sort_opaque_requests();
     sort_transparent_requests(context);
@@ -142,7 +142,7 @@ void Renderer::draw(const FrameContext &context)
     glDisable(GL_BLEND);
 }
 
-void Renderer::sort_opaque_requests()
+void Renderer3D::sort_opaque_requests()
 {
     std::sort(
         opaque_requests.begin(),
@@ -154,7 +154,7 @@ void Renderer::sort_opaque_requests()
     );
 }
 
-void Renderer::sort_transparent_requests(const FrameContext &context)
+void Renderer3D::sort_transparent_requests(const FrameContext &context)
 {
     const glm::vec3 &camera_pos = context.camera_pos;
     std::sort(
@@ -168,7 +168,7 @@ void Renderer::sort_transparent_requests(const FrameContext &context)
     );
 }
 
-void Renderer::process_requests(const FrameContext &context, std::vector<RenderRequest> &requests)
+void Renderer3D::process_requests(const FrameContext &context, std::vector<RenderRequest> &requests)
 {
     if (requests.empty())
         return;
@@ -195,7 +195,7 @@ void Renderer::process_requests(const FrameContext &context, std::vector<RenderR
     instances.clear();
 }
 
-void Renderer::draw_batch(const RenderRequest &req, const FrameContext &context)
+void Renderer3D::draw_batch(const RenderRequest &req, const FrameContext &context)
 {
 
     req.mesh->bind();
