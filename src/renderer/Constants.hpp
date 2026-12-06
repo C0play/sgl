@@ -13,5 +13,9 @@ inline constexpr unsigned int NORMAL_MAT = 8;
 inline constexpr unsigned int MATERIAL_COLOR = 11;
 inline constexpr unsigned int MATERIAL_SHININESS = 12;
 
+inline constexpr unsigned int UI_COLOR = 8;
+inline constexpr unsigned int UI_SIZE = 9;
+inline constexpr unsigned int UI_RADIUS = 10;
+
 static_assert(TEX_COORD < MODEL_MAT, "Attributes overlap");
 } // namespace engine::attrib

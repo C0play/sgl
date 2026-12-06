@@ -1,4 +1,5 @@
 #include <algorithm>
+#include <cmath>
 #include <cstdlib>
 #include <glm/ext/matrix_clip_space.hpp>
 #include <glm/ext/matrix_float4x4.hpp>
@@ -16,8 +17,7 @@
 #include "renderer/shapes/Shapes.hpp"
 #include "window/Window.hpp"
 
-struct Object
-{
+struct Object {
     const engine::Mesh &mesh;
     const engine::Shader &shader;
     const engine::Material &material;
@@ -48,6 +48,9 @@ int main()
 
     engine::Shader default_shader("example/default.vert", "example/default.frag");
     engine::Shader light_shader("example/default.vert", "example/light.frag");
+    engine::Shader ui_shader("example/ui.vert", "example/ui.frag");
+
+    engine::RendererUI ui_renderer(ui_shader);
 
     std::vector<engine::Material> cube_material = {
         {.color = {0.05, 0.54, 1, 1}},
@@ -160,6 +163,23 @@ int main()
             .spot_lights = spot_lights,
             .time = (float)now,
         });
+
+        ui_renderer.submit(
+            engine::UIElement::RectangleRounded,
+            {20.0f, 20.0f},
+            {220.0f, 28.0f},
+            10.0f,
+            {0.08f, 0.08f, 0.12f, 0.75f}
+        );
+        ui_renderer.submit(
+            engine::UIElement::RectangleRounded,
+            {24.0f, 24.0f},
+            {212.0f * (0.5f + 0.5f * std::sin((float)now)), 20.0f},
+            7.0f,
+            {0.2f, 0.85f, 0.45f, 1.0f}
+        );
+
+        ui_renderer.draw((float)width, (float)height);
 
         window.swap_buffers();
     }

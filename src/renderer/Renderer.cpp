@@ -1,6 +1,9 @@
 #include <algorithm>
 #include <cstddef>
 #include <format>
+#include <glm/ext/matrix_clip_space.hpp>
+#include <glm/ext/matrix_transform.hpp>
+#include <glm/ext/vector_float2.hpp>
 #include <glm/ext/vector_float3.hpp>
 #include <glm/ext/vector_float4.hpp>
 #include <glm/geometric.hpp>
@@ -11,6 +14,7 @@
 
 #include "Constants.hpp"
 #include "Renderer.hpp"
+#include "renderer/shader/Shader.hpp"
 
 namespace
 {
@@ -255,6 +259,95 @@ void Renderer3D::draw_batch(const RenderRequest3D &req, const FrameContext3D &co
         0,
         instances.size()
     );
+}
+
+RendererUI::RendererUI(const Shader &shader) : shader(&shader) { glGenBuffers(1, &instance_vbo); }
+RendererUI::~RendererUI() { glDeleteBuffers(1, &instance_vbo); }
+
+void RendererUI::submit(
+    UIElement::RectangleRoundedType,
+    const glm::vec2 &pos,
+    const glm::vec2 &size,
+    float radius,
+    const glm::vec4 &color
+)
+{
+    instances.push_back({
+        .model = glm::scale(
+            glm::translate(glm::mat4(1.0f), glm::vec3(pos, 0.0f)),
+            glm::vec3(size, 1.0f)
+        ),
+        .color = color,
+        .size = size,
+        .corner_radius = radius,
+    });
+}
+
+void RendererUI::submit(
+    UIElement::RectangleType, const glm::vec2 &pos, const glm::vec2 &size, const glm::vec4 &color
+)
+{
+    submit(UIElement::RectangleRounded, pos, size, 0.0f, color);
+}
+
+void RendererUI::submit(
+    UIElement::CircleType, const glm::vec2 &center, float radius, const glm::vec4 &color
+)
+{
+    const glm::vec2 size(2.0f * radius);
+    submit(UIElement::RectangleRounded, center - glm::vec2(radius), size, radius, color);
+}
+
+void RendererUI::draw(float viewport_width, float viewport_height)
+{
+    if (instances.empty())
+        return;
+
+    glDisable(GL_DEPTH_TEST);
+    glDisable(GL_CULL_FACE);
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+
+    quad_mesh.bind();
+
+    glBindBuffer(GL_ARRAY_BUFFER, instance_vbo);
+    glBufferData(
+        GL_ARRAY_BUFFER,
+        instances.size() * sizeof(InstanceDataUI),
+        instances.data(),
+        GL_STREAM_DRAW
+    );
+
+    set_mat_attribute(
+        attrib::MODEL_MAT,
+        4,
+        sizeof(InstanceDataUI),
+        offsetof(InstanceDataUI, model)
+    );
+    set_vec_attribute(attrib::UI_COLOR, 4, sizeof(InstanceDataUI), offsetof(InstanceDataUI, color));
+    set_vec_attribute(attrib::UI_SIZE, 2, sizeof(InstanceDataUI), offsetof(InstanceDataUI, size));
+    set_vec_attribute(
+        attrib::UI_RADIUS,
+        1,
+        sizeof(InstanceDataUI),
+        offsetof(InstanceDataUI, corner_radius)
+    );
+
+    shader->use();
+    shader->set_mat4("uProjectionMatrix", glm::ortho(0.0f, viewport_width, viewport_height, 0.0f));
+
+    glDrawElementsInstanced(
+        GL_TRIANGLES,
+        quad_mesh.get_indices_count(),
+        GL_UNSIGNED_INT,
+        0,
+        instances.size()
+    );
+
+    glEnable(GL_DEPTH_TEST);
+    glDisable(GL_BLEND);
+
+    instances.clear();
 }
 
 } // namespace engine
