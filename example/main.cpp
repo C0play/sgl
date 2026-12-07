@@ -31,7 +31,7 @@ int main()
     const int width = 1080;
     const int height = 720;
 
-    engine::Window window(width, height, "test");
+    engine::window::Window window(width, height, "test");
 
     engine::camera::Camera camera({
         .position = {0.0f, 0.0f, 140.0f},

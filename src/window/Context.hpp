@@ -5,7 +5,7 @@
 
 #include "exception/Window.hpp"
 
-namespace engine
+namespace engine::window
 {
 
 class Context
@@ -25,4 +25,4 @@ class Context
 
     ~Context() { glfwTerminate(); }
 };
-} // namespace engine
+} // namespace engine::window

@@ -6,7 +6,7 @@
 
 #include "input/Input.hpp"
 
-namespace engine
+namespace engine::window
 {
 class Window
 {
@@ -39,4 +39,4 @@ class Window
     int width;
     int height;
 };
-} // namespace engine
+} // namespace engine::window

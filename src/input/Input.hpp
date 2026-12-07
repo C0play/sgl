@@ -4,10 +4,13 @@
 #include <bitset>
 #include <glm/ext/vector_float2.hpp>
 
+namespace engine::window
+{
+class Window;
+}
+
 namespace engine
 {
-
-class Window;
 
 class Input
 {
@@ -17,7 +20,7 @@ class Input
     glm::vec2 mouse_delta() const;
 
   private:
-    friend class Window;
+    friend class window::Window;
 
     void begin_frame();
     void on_key(int key, int action);

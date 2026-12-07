@@ -5,12 +5,12 @@
 #include "Window.hpp"
 #include "exception/Window.hpp"
 
-namespace engine
+namespace engine::window
 {
 
 Window::Window(int width, int height, std::string title)
 {
-    engine::Context::init();
+    engine::window::Context::init();
 
     this->width = width;
     this->height = height;
@@ -105,4 +105,4 @@ void Window::set_viewport(int width, int height)
     this->height = height;
 }
 
-} // namespace engine
+} // namespace engine::window
