@@ -4,11 +4,10 @@
 #include <glm/ext/vector_float3.hpp>
 #include <vector>
 
-namespace engine
+namespace engine::asset
 {
 
-struct Vertex
-{
+struct Vertex {
     glm::vec3 pos;
     glm::vec3 nrm = {0.0f, 0.0f, 0.0f};
     glm::vec2 tex = {0.0f, 0.0f};
@@ -38,4 +37,4 @@ class Mesh
     size_t indices_count = 0;
 };
 
-} // namespace engine
+} // namespace engine::asset

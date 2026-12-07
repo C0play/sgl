@@ -29,9 +29,9 @@ void push_triangle(
 namespace engine::shape
 {
 
-Mesh make_cube(bool reverse_normals)
+asset::Mesh make_cube(bool reverse_normals)
 {
-    std::vector<Vertex> vertices;
+    std::vector<asset::Vertex> vertices;
     vertices.reserve(24);
 
     std::vector<unsigned int> indices;
@@ -73,12 +73,12 @@ Mesh make_cube(bool reverse_normals)
         }
     }
 
-    return Mesh(vertices, indices);
+    return asset::Mesh(vertices, indices);
 }
 
-Mesh make_quad()
+asset::Mesh make_quad()
 {
-    std::vector<Vertex> vertices;
+    std::vector<asset::Vertex> vertices;
     vertices.reserve(4);
 
     std::vector<unsigned int> indices;
@@ -92,12 +92,12 @@ Mesh make_quad()
     push_triangle(indices, 0, 1, 2, false);
     push_triangle(indices, 2, 3, 0, false);
 
-    return Mesh(vertices, indices);
+    return asset::Mesh(vertices, indices);
 }
 
-Mesh make_sphere(int stacks, int sectors, bool reverse_normals)
+asset::Mesh make_sphere(int stacks, int sectors, bool reverse_normals)
 {
-    std::vector<Vertex> vertices;
+    std::vector<asset::Vertex> vertices;
     vertices.reserve((stacks + 1) * (sectors + 1) * 3);
 
     const float radius = 1.0;
@@ -150,7 +150,7 @@ Mesh make_sphere(int stacks, int sectors, bool reverse_normals)
         }
     }
 
-    return Mesh(vertices, indices);
+    return asset::Mesh(vertices, indices);
 }
 
 } // namespace engine::shape

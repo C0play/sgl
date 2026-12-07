@@ -7,7 +7,7 @@
 
 #include "renderer/Constants.hpp"
 
-namespace engine
+namespace engine::asset
 {
 
 Mesh::Mesh(const std::vector<Vertex> &vertices, const std::vector<unsigned int> &indices)
@@ -37,7 +37,7 @@ Mesh::Mesh(const std::vector<Vertex> &vertices, const std::vector<unsigned int> 
     );
 
     glVertexAttribPointer(
-        attrib::POSITION,
+        renderer::vertex_attribute::POSITION,
         3,
         GL_FLOAT,
         GL_FALSE,
@@ -45,7 +45,7 @@ Mesh::Mesh(const std::vector<Vertex> &vertices, const std::vector<unsigned int> 
         (void *)offsetof(Vertex, pos)
     );
     glVertexAttribPointer(
-        attrib::NORMAL,
+        renderer::vertex_attribute::NORMAL,
         3,
         GL_FLOAT,
         GL_FALSE,
@@ -53,7 +53,7 @@ Mesh::Mesh(const std::vector<Vertex> &vertices, const std::vector<unsigned int> 
         (void *)offsetof(Vertex, nrm)
     );
     glVertexAttribPointer(
-        attrib::TEX_COORD,
+        renderer::vertex_attribute::TEX_COORD,
         2,
         GL_FLOAT,
         GL_FALSE,
@@ -61,9 +61,9 @@ Mesh::Mesh(const std::vector<Vertex> &vertices, const std::vector<unsigned int> 
         (void *)offsetof(Vertex, tex)
     );
 
-    glEnableVertexAttribArray(attrib::POSITION);
-    glEnableVertexAttribArray(attrib::NORMAL);
-    glEnableVertexAttribArray(attrib::TEX_COORD);
+    glEnableVertexAttribArray(renderer::vertex_attribute::POSITION);
+    glEnableVertexAttribArray(renderer::vertex_attribute::NORMAL);
+    glEnableVertexAttribArray(renderer::vertex_attribute::TEX_COORD);
 
     glBindVertexArray(0);
 }
@@ -103,4 +103,4 @@ void Mesh::unbind() const { glBindVertexArray(0); }
 
 size_t Mesh::get_indices_count() const { return indices_count; }
 
-} // namespace engine
+} // namespace engine::asset

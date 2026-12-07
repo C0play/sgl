@@ -6,7 +6,7 @@
 #include <unordered_map>
 #include <vector>
 
-namespace engine
+namespace engine::asset
 {
 class Shader
 {
@@ -33,4 +33,4 @@ class Shader
     void cache_active_uniforms();
     std::string from_file(std::string path);
 };
-} // namespace engine
+} // namespace engine::asset

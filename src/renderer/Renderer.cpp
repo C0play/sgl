@@ -53,7 +53,9 @@ void set_vec_attribute(unsigned int base_loc, int dimensions, GLsizei stride, si
 }
 
 void set_light(
-    const engine::Shader &shader, const std::string &pref, const engine::DirectionalLight &light
+    const engine::asset::Shader &shader,
+    const std::string &pref,
+    const engine::asset::light::Directional &light
 )
 {
     shader.set(pref + "direction", light.direction);
@@ -61,7 +63,9 @@ void set_light(
 }
 
 void set_light(
-    const engine::Shader &shader, const std::string &pref, const engine::PointLight &light
+    const engine::asset::Shader &shader,
+    const std::string &pref,
+    const engine::asset::light::Point &light
 )
 {
     shader.set(pref + "pos", light.pos);
@@ -71,7 +75,9 @@ void set_light(
 }
 
 void set_light(
-    const engine::Shader &shader, const std::string &pref, const engine::SpotLight &light
+    const engine::asset::Shader &shader,
+    const std::string &pref,
+    const engine::asset::light::Spot &light
 )
 {
     shader.set(pref + "pos", light.pos);
@@ -85,7 +91,7 @@ void set_light(
 
 template <typename T>
 void set_lights(
-    const engine::Shader &shader,
+    const engine::asset::Shader &shader,
     const std::string &uniform_array_name,
     const std::string &uniform_count_name,
     const std::vector<T> &lights
@@ -98,14 +104,17 @@ void set_lights(
 
 } // namespace
 
-namespace engine
+namespace engine::renderer
 {
 
-Renderer3D::Renderer3D() { glGenBuffers(1, &instance_vbo); }
-Renderer3D::~Renderer3D() { glDeleteBuffers(1, &instance_vbo); }
+Renderer::Renderer() { glGenBuffers(1, &instance_vbo); }
+Renderer::~Renderer() { glDeleteBuffers(1, &instance_vbo); }
 
-void Renderer3D::submit(
-    const Mesh &mesh, const Material &material, const Shader &shader, const glm::mat4 &model
+void Renderer::submit(
+    const asset::Mesh &mesh,
+    const asset::Material &material,
+    const asset::Shader &shader,
+    const glm::mat4 &model
 )
 {
     if (material.color.a < 1.0f)
@@ -122,7 +131,7 @@ void Renderer3D::submit(
     }
 }
 
-void Renderer3D::draw(const FrameContext3D &context)
+void Renderer::draw(const FrameContext &context)
 {
     sort_opaque_requests();
     sort_transparent_requests(context);
@@ -146,25 +155,25 @@ void Renderer3D::draw(const FrameContext3D &context)
     glDisable(GL_BLEND);
 }
 
-void Renderer3D::sort_opaque_requests()
+void Renderer::sort_opaque_requests()
 {
     std::sort(
         opaque_requests.begin(),
         opaque_requests.end(),
-        [](const RenderRequest3D &a, const RenderRequest3D &b) {
+        [](const RenderRequest &a, const RenderRequest &b) {
             return std::tie(a.material->double_sided, a.shader, a.mesh) <
                    std::tie(b.material->double_sided, b.shader, b.mesh);
         }
     );
 }
 
-void Renderer3D::sort_transparent_requests(const FrameContext3D &context)
+void Renderer::sort_transparent_requests(const FrameContext &context)
 {
     const glm::vec3 &camera_pos = context.camera_pos;
     std::sort(
         transparent_requests.begin(),
         transparent_requests.end(),
-        [&camera_pos](const RenderRequest3D &a, const RenderRequest3D &b) {
+        [&camera_pos](const RenderRequest &a, const RenderRequest &b) {
             glm::vec3 da = glm::vec3(a.model[3]) - camera_pos;
             glm::vec3 db = glm::vec3(b.model[3]) - camera_pos;
             return glm::dot(da, da) > glm::dot(db, db);
@@ -172,16 +181,14 @@ void Renderer3D::sort_transparent_requests(const FrameContext3D &context)
     );
 }
 
-void Renderer3D::process_requests(
-    const FrameContext3D &context, std::vector<RenderRequest3D> &requests
-)
+void Renderer::process_requests(const FrameContext &context, std::vector<RenderRequest> &requests)
 {
     if (requests.empty())
         return;
 
-    RenderRequest3D *prev = &requests[0];
+    RenderRequest *prev = &requests[0];
 
-    for (RenderRequest3D &req : requests)
+    for (RenderRequest &req : requests)
     {
         if (not prev->same_batch(req))
         {
@@ -201,7 +208,7 @@ void Renderer3D::process_requests(
     instances.clear();
 }
 
-void Renderer3D::draw_batch(const RenderRequest3D &req, const FrameContext3D &context)
+void Renderer::draw_batch(const RenderRequest &req, const FrameContext &context)
 {
 
     req.mesh->bind();
@@ -214,34 +221,34 @@ void Renderer3D::draw_batch(const RenderRequest3D &req, const FrameContext3D &co
     glBindBuffer(GL_ARRAY_BUFFER, instance_vbo);
     glBufferData(
         GL_ARRAY_BUFFER,
-        instances.size() * sizeof(InstanceData3D),
+        instances.size() * sizeof(InstanceData),
         instances.data(),
         GL_STREAM_DRAW
     );
 
     set_mat_attribute(
-        attrib::MODEL_MAT,
+        vertex_attribute::MODEL_MAT,
         4,
-        sizeof(InstanceData3D),
-        offsetof(InstanceData3D, model)
+        sizeof(InstanceData),
+        offsetof(InstanceData, model)
     );
     set_mat_attribute(
-        attrib::NORMAL_MAT,
+        vertex_attribute::NORMAL_MAT,
         3,
-        sizeof(InstanceData3D),
-        offsetof(InstanceData3D, normal)
+        sizeof(InstanceData),
+        offsetof(InstanceData, normal)
     );
     set_vec_attribute(
-        attrib::MATERIAL_COLOR,
+        vertex_attribute::MATERIAL_COLOR,
         4,
-        sizeof(InstanceData3D),
-        offsetof(InstanceData3D, color)
+        sizeof(InstanceData),
+        offsetof(InstanceData, color)
     );
     set_vec_attribute(
-        attrib::MATERIAL_SHININESS,
+        vertex_attribute::MATERIAL_SHININESS,
         1,
-        sizeof(InstanceData3D),
-        offsetof(InstanceData3D, shininess)
+        sizeof(InstanceData),
+        offsetof(InstanceData, shininess)
     );
 
     req.shader->use();
@@ -261,11 +268,19 @@ void Renderer3D::draw_batch(const RenderRequest3D &req, const FrameContext3D &co
     );
 }
 
-RendererUI::RendererUI(const Shader &shader) : shader(&shader) { glGenBuffers(1, &instance_vbo); }
-RendererUI::~RendererUI() { glDeleteBuffers(1, &instance_vbo); }
+} // namespace engine::renderer
 
-void RendererUI::submit(
-    UIElement::RectangleRoundedType,
+namespace engine::renderer::ui
+{
+
+Renderer::Renderer(const asset::Shader &shader) : shader(&shader)
+{
+    glGenBuffers(1, &instance_vbo);
+}
+Renderer::~Renderer() { glDeleteBuffers(1, &instance_vbo); }
+
+void Renderer::submit(
+    element::RectangleRoundedType,
     const glm::vec2 &pos,
     const glm::vec2 &size,
     float radius,
@@ -283,22 +298,22 @@ void RendererUI::submit(
     });
 }
 
-void RendererUI::submit(
-    UIElement::RectangleType, const glm::vec2 &pos, const glm::vec2 &size, const glm::vec4 &color
+void Renderer::submit(
+    element::RectangleType, const glm::vec2 &pos, const glm::vec2 &size, const glm::vec4 &color
 )
 {
-    submit(UIElement::RectangleRounded, pos, size, 0.0f, color);
+    submit(element::RectangleRounded, pos, size, 0.0f, color);
 }
 
-void RendererUI::submit(
-    UIElement::CircleType, const glm::vec2 &center, float radius, const glm::vec4 &color
+void Renderer::submit(
+    element::CircleType, const glm::vec2 &center, float radius, const glm::vec4 &color
 )
 {
     const glm::vec2 size(2.0f * radius);
-    submit(UIElement::RectangleRounded, center - glm::vec2(radius), size, radius, color);
+    submit(element::RectangleRounded, center - glm::vec2(radius), size, radius, color);
 }
 
-void RendererUI::draw(float viewport_width, float viewport_height)
+void Renderer::draw(float viewport_width, float viewport_height)
 {
     if (instances.empty())
         return;
@@ -313,24 +328,34 @@ void RendererUI::draw(float viewport_width, float viewport_height)
     glBindBuffer(GL_ARRAY_BUFFER, instance_vbo);
     glBufferData(
         GL_ARRAY_BUFFER,
-        instances.size() * sizeof(InstanceDataUI),
+        instances.size() * sizeof(InstanceData),
         instances.data(),
         GL_STREAM_DRAW
     );
 
     set_mat_attribute(
-        attrib::MODEL_MAT,
+        vertex_attribute::MODEL_MAT,
         4,
-        sizeof(InstanceDataUI),
-        offsetof(InstanceDataUI, model)
+        sizeof(InstanceData),
+        offsetof(InstanceData, model)
     );
-    set_vec_attribute(attrib::UI_COLOR, 4, sizeof(InstanceDataUI), offsetof(InstanceDataUI, color));
-    set_vec_attribute(attrib::UI_SIZE, 2, sizeof(InstanceDataUI), offsetof(InstanceDataUI, size));
     set_vec_attribute(
-        attrib::UI_RADIUS,
+        vertex_attribute::UI_COLOR,
+        4,
+        sizeof(InstanceData),
+        offsetof(InstanceData, color)
+    );
+    set_vec_attribute(
+        vertex_attribute::UI_SIZE,
+        2,
+        sizeof(InstanceData),
+        offsetof(InstanceData, size)
+    );
+    set_vec_attribute(
+        vertex_attribute::UI_RADIUS,
         1,
-        sizeof(InstanceDataUI),
-        offsetof(InstanceDataUI, corner_radius)
+        sizeof(InstanceData),
+        offsetof(InstanceData, corner_radius)
     );
 
     shader->use();
@@ -350,4 +375,4 @@ void RendererUI::draw(float viewport_width, float viewport_height)
     instances.clear();
 }
 
-} // namespace engine
+} // namespace engine::renderer::ui

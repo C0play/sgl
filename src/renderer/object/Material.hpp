@@ -2,14 +2,13 @@
 
 #include <glm/ext/vector_float4.hpp>
 
-namespace engine
+namespace engine::asset
 {
 
-struct Material
-{
+struct Material {
     glm::vec4 color;
     float shininess = 0.3f;
     bool double_sided = false;
 };
 
-} // namespace engine
+} // namespace engine::asset

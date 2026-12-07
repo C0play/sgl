@@ -1,16 +1,14 @@
 #include <glm/ext/vector_float3.hpp>
 
-namespace engine
+namespace engine::asset::light
 {
-struct DirectionalLight
-{
+struct Directional {
     glm::vec3 direction;
 
     glm::vec3 color;
 };
 
-struct PointLight
-{
+struct Point {
     glm::vec3 pos;
 
     glm::vec3 color;
@@ -18,8 +16,7 @@ struct PointLight
     float quadratic;
 };
 
-struct SpotLight
-{
+struct Spot {
     glm::vec3 pos;
     glm::vec3 direction;
 
@@ -30,4 +27,4 @@ struct SpotLight
     float inner_cutoff;
     float outer_cutoff;
 };
-} // namespace engine
+} // namespace engine::asset::light

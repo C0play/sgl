@@ -18,9 +18,9 @@
 #include "window/Window.hpp"
 
 struct Object {
-    const engine::Mesh &mesh;
-    const engine::Shader &shader;
-    const engine::Material &material;
+    const engine::asset::Mesh &mesh;
+    const engine::asset::Shader &shader;
+    const engine::asset::Material &material;
     glm::mat4 model;
 };
 
@@ -44,26 +44,26 @@ int main()
         .turn_speed = 45.0f,
     });
 
-    engine::Renderer3D renderer;
+    engine::renderer::Renderer renderer;
 
-    engine::Shader default_shader("example/default.vert", "example/default.frag");
-    engine::Shader light_shader("example/default.vert", "example/light.frag");
-    engine::Shader ui_shader("example/ui.vert", "example/ui.frag");
+    engine::asset::Shader default_shader("example/default.vert", "example/default.frag");
+    engine::asset::Shader light_shader("example/default.vert", "example/light.frag");
+    engine::asset::Shader ui_shader("example/ui.vert", "example/ui.frag");
 
-    engine::RendererUI ui_renderer(ui_shader);
+    engine::renderer::ui::Renderer ui_renderer(ui_shader);
 
-    std::vector<engine::Material> cube_material = {
+    std::vector<engine::asset::Material> cube_material = {
         {.color = {0.05, 0.54, 1, 1}},
         {.color = {0.05, 0.54, 1, 1}},
         {.color = {0.05, 0.54, 1, 1}},
         {.color = {0.05, 0.54, 1, 0.5}},
     };
-    engine::Material light_material{.color = {1.0f, 1.0f, 1.0f, 1.0f}};
+    engine::asset::Material light_material{.color = {1.0f, 1.0f, 1.0f, 1.0f}};
 
-    engine::Mesh cube = engine::shape::make_cube();
-    engine::Mesh sphere = engine::shape::make_sphere(32, 64);
+    engine::asset::Mesh cube = engine::shape::make_cube();
+    engine::asset::Mesh sphere = engine::shape::make_sphere(32, 64);
 
-    std::vector<engine::PointLight> point_lights = {
+    std::vector<engine::asset::light::Point> point_lights = {
         {
             .pos = {0.0f, 0.0f, 0.0f},
             .color = glm::vec3(light_material.color),
@@ -72,14 +72,14 @@ int main()
         },
     };
 
-    std::vector<engine::DirectionalLight> dir_lights = {
+    std::vector<engine::asset::light::Directional> dir_lights = {
         {
             .direction = {0.0f, 0.0f, -1.0f},
             .color = {0.0f, 0.1f, 0.0f},
         },
     };
 
-    std::vector<engine::SpotLight> spot_lights = {
+    std::vector<engine::asset::light::Spot> spot_lights = {
         {
             .pos = {0.0f, 0.0f, 0.0f},
             .direction = camera.get_forward(),
@@ -121,7 +121,7 @@ int main()
     }
 
     double last_time = glfwGetTime();
-    while (not window.should_close())
+    while (not(window.should_close() or window.input().pressed(GLFW_KEY_ESCAPE)))
     {
         double now = glfwGetTime();
         float dt = (float)(now - last_time);
@@ -129,7 +129,7 @@ int main()
 
         window.poll_events();
 
-        if (window.input().pressed(GLFW_KEY_ESCAPE))
+        if (window.input().pressed(GLFW_KEY_TAB))
             window.set_capture_cursor(not window.is_cursor_captured());
 
         if (window.is_cursor_captured())
@@ -172,14 +172,14 @@ int main()
         });
 
         ui_renderer.submit(
-            engine::UIElement::RectangleRounded,
+            engine::renderer::ui::element::RectangleRounded,
             {20.0f, 20.0f},
             {220.0f, 28.0f},
             10.0f,
             {0.08f, 0.08f, 0.12f, 0.75f}
         );
         ui_renderer.submit(
-            engine::UIElement::RectangleRounded,
+            engine::renderer::ui::element::RectangleRounded,
             {24.0f, 24.0f},
             {212.0f * (0.5f + 0.5f * std::sin((float)now)), 20.0f},
             7.0f,

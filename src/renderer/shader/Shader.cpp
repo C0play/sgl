@@ -9,7 +9,7 @@
 #include <utility>
 #include <vector>
 
-namespace engine
+namespace engine::asset
 {
 
 void throw_on_fail(std::string msg, GLuint id, bool linking)
@@ -167,4 +167,4 @@ std::string Shader::from_file(std::string path)
     }
 }
 
-} // namespace engine
+} // namespace engine::asset

@@ -2,7 +2,7 @@
 
 #include <glm/ext/matrix_float4x4.hpp>
 
-namespace engine::attrib
+namespace engine::renderer::vertex_attribute
 {
 inline constexpr unsigned int POSITION = 0;
 inline constexpr unsigned int NORMAL = 1;
@@ -18,4 +18,4 @@ inline constexpr unsigned int UI_SIZE = 9;
 inline constexpr unsigned int UI_RADIUS = 10;
 
 static_assert(TEX_COORD < MODEL_MAT, "Attributes overlap");
-} // namespace engine::attrib
+} // namespace engine::renderer::vertex_attribute
