@@ -97,6 +97,14 @@ void Shader::set(const std::string &name, float val) const
     glProgramUniform1f(program_id, it->second, val);
 }
 
+void Shader::set(const std::string &name, const glm::vec2 &v) const
+{
+    auto it = uniforms.find(name);
+    if (it == uniforms.end())
+        return;
+    glProgramUniform2fv(program_id, it->second, 1, glm::value_ptr(v));
+}
+
 void Shader::set(const std::string &name, const glm::vec3 &v) const
 {
     auto it = uniforms.find(name);

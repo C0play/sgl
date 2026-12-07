@@ -2,6 +2,7 @@
 
 #include "glad/gl.h"
 #include <glm/ext/matrix_float4x4.hpp>
+#include <glm/ext/vector_float2.hpp>
 #include <string>
 #include <unordered_map>
 #include <vector>
@@ -17,10 +18,10 @@ class Shader
     void set(const std::string &name, const glm::mat4 &M) const;
     void set(const std::string &name, int val) const;
     void set(const std::string &name, float val) const;
+    void set(const std::string &name, const glm::vec2 &v) const;
     void set(const std::string &name, const glm::vec3 &v) const;
     void set(const std::string &name, const std::vector<glm::vec3> &vectors) const;
     void set(const std::string &name, const glm::vec4 &v) const;
-    // TODO: add uniform setters
 
     void use() const;
 
