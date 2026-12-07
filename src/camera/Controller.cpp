@@ -1,14 +1,14 @@
-#include "FreeCamController.hpp"
+#include "Controller.hpp"
 
 #include <glm/geometric.hpp>
 #include <glm/trigonometric.hpp>
 
-namespace engine
+namespace engine::camera::controller
 {
 
-FreeCamController::FreeCamController(const FreeCamConfig &config) : config(config) {}
+Controller::Controller(const Config &config) : config(config) {}
 
-void FreeCamController::update_keyboard(Camera &camera, const Input &input, float dt) const
+void Controller::update_keyboard(Camera &camera, const Input &input, float dt) const
 {
     float speed = config.move_speed;
     if (input.down(config.key_sprint))
@@ -18,13 +18,13 @@ void FreeCamController::update_keyboard(Camera &camera, const Input &input, floa
     const float turn = glm::radians(config.turn_speed) * dt;
 
     if (input.down(config.key_turn_left))
-        camera.rotate(turn, 0.0f);
-    if (input.down(config.key_turn_right))
-        camera.rotate(-turn, 0.0f);
-    if (input.down(config.key_turn_up))
         camera.rotate(0.0f, turn);
-    if (input.down(config.key_turn_down))
+    if (input.down(config.key_turn_right))
         camera.rotate(0.0f, -turn);
+    if (input.down(config.key_turn_up))
+        camera.rotate(turn, 0.0f);
+    if (input.down(config.key_turn_down))
+        camera.rotate(-turn, 0.0f);
 
     const glm::vec3 right = camera.get_right();
     const glm::vec3 forward = config.fly_along_view
@@ -49,15 +49,15 @@ void FreeCamController::update_keyboard(Camera &camera, const Input &input, floa
         camera.move(glm::normalize(dir) * move);
 }
 
-void FreeCamController::update_mouse(Camera &camera, const Input &input, float dt) const
+void Controller::update_mouse(Camera &camera, const Input &input, float dt) const
 {
     const glm::vec2 mouse_delta = input.mouse_delta();
     const float sens = glm::radians(config.mouse_sensitivity);
-    camera.rotate(-mouse_delta.x * sens, -mouse_delta.y * sens);
+    camera.rotate(-mouse_delta.y * sens, -mouse_delta.x * sens);
 }
 
-FreeCamConfig &FreeCamController::get_config() { return config; }
+Config &Controller::get_config() { return config; }
 
-const FreeCamConfig &FreeCamController::get_config() const { return config; }
+const Config &Controller::get_config() const { return config; }
 
-} // namespace engine
+} // namespace engine::camera::controller

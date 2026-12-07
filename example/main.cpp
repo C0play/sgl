@@ -10,7 +10,7 @@
 #include <vector>
 
 #include "camera/Camera.hpp"
-#include "camera/FreeCamController.hpp"
+#include "camera/Controller.hpp"
 #include "renderer/Renderer.hpp"
 #include "renderer/object/Mesh.hpp"
 #include "renderer/shader/Shader.hpp"
@@ -33,13 +33,13 @@ int main()
 
     engine::Window window(width, height, "test");
 
-    engine::Camera camera({
+    engine::camera::Camera camera({
         .position = {0.0f, 0.0f, 140.0f},
         .fov = 60.0f,
         .near_plane = 0.1f,
         .far_plane = 10000.0f,
     });
-    engine::FreeCamController camera_controller({
+    engine::camera::controller::Controller camera_controller({
         .move_speed = 35.0f,
         .turn_speed = 45.0f,
     });

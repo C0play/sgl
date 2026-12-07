@@ -5,10 +5,10 @@
 #include "camera/Camera.hpp"
 #include "input/Input.hpp"
 
-namespace engine
+namespace engine::camera::controller
 {
 
-struct FreeCamConfig {
+struct Config {
     float move_speed = 4.0f;
     float sprint_multiplier = 2.5f;
     float turn_speed = 45.0f;        // degrees/s for keyboard turning
@@ -19,6 +19,7 @@ struct FreeCamConfig {
     int key_backward = GLFW_KEY_S;
     int key_left = GLFW_KEY_A;
     int key_right = GLFW_KEY_D;
+
     int key_up = GLFW_KEY_SPACE;
     int key_down = GLFW_KEY_LEFT_CONTROL;
     int key_sprint = GLFW_KEY_LEFT_SHIFT;
@@ -29,19 +30,19 @@ struct FreeCamConfig {
     int key_turn_down = GLFW_KEY_DOWN;
 };
 
-class FreeCamController
+class Controller
 {
   public:
-    explicit FreeCamController(const FreeCamConfig &config = {});
+    explicit Controller(const Config &config = {});
 
     void update_keyboard(Camera &camera, const Input &input, float dt) const;
     void update_mouse(Camera &camera, const Input &input, float dt) const;
 
-    FreeCamConfig &get_config();
-    const FreeCamConfig &get_config() const;
+    Config &get_config();
+    const Config &get_config() const;
 
   private:
-    FreeCamConfig config;
+    Config config;
 };
 
-} // namespace engine
+} // namespace engine::camera::controller

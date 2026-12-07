@@ -4,10 +4,10 @@
 #include <glm/ext/matrix_clip_space.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 
-namespace engine
+namespace engine::camera
 {
 
-Camera::Camera(const CameraConfig &config) : config(config)
+Camera::Camera(const Config &config) : config(config)
 {
     this->config.pitch = glm::clamp(config.pitch, -config.pitch_limit, config.pitch_limit);
 }
@@ -53,10 +53,10 @@ glm::vec3 Camera::get_up() const { return glm::cross(get_right(), get_forward())
 
 void Camera::set_position(const glm::vec3 &pos) { config.position = pos; }
 
-void Camera::set_rotation(float yaw, float pitch)
+void Camera::set_rotation(float pitch, float yaw)
 {
-    config.yaw = yaw;
     config.pitch = glm::clamp(pitch, -config.pitch_limit, config.pitch_limit);
+    config.yaw = yaw;
 }
 
 void Camera::look_at(const glm::vec3 &target)
@@ -67,18 +67,18 @@ void Camera::look_at(const glm::vec3 &target)
         return;
 
     glm::vec3 dir = diff / len;
-    set_rotation(std::atan2(-dir.x, -dir.z), std::asin(glm::clamp(dir.y, -1.0f, 1.0f)));
+    set_rotation(std::asin(glm::clamp(dir.y, -1.0f, 1.0f)), std::atan2(-dir.x, -dir.z));
 }
 
 void Camera::move(const glm::vec3 &delta) { config.position += delta; }
 
-void Camera::rotate(float d_yaw, float d_pitch)
+void Camera::rotate(float d_pitch, float d_yaw)
 {
-    set_rotation(config.yaw + d_yaw, config.pitch + d_pitch);
+    set_rotation(config.pitch + d_pitch, config.yaw + d_yaw);
 }
 
-CameraConfig &Camera::get_config() { return config; }
+Config &Camera::get_config() { return config; }
 
-const CameraConfig &Camera::get_config() const { return config; }
+const Config &Camera::get_config() const { return config; }
 
-} // namespace engine
+} // namespace engine::camera
