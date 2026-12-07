@@ -122,7 +122,7 @@ class Renderer
   private:
     std::vector<InstanceData> instances;
 
-    asset::Mesh quad_mesh = shape::make_quad();
+    asset::Mesh quad_mesh = asset::shape::make_quad();
     const asset::Shader *shader;
 
     unsigned int instance_vbo = 0;

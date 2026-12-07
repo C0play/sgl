@@ -26,7 +26,7 @@ void push_triangle(
 
 } // namespace
 
-namespace engine::shape
+namespace engine::asset::shape
 {
 
 asset::Mesh make_cube(bool reverse_normals)
@@ -153,4 +153,4 @@ asset::Mesh make_sphere(int stacks, int sectors, bool reverse_normals)
     return asset::Mesh(vertices, indices);
 }
 
-} // namespace engine::shape
+} // namespace engine::asset::shape

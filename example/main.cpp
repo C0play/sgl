@@ -60,8 +60,8 @@ int main()
     };
     engine::asset::Material light_material{.color = {1.0f, 1.0f, 1.0f, 1.0f}};
 
-    engine::asset::Mesh cube = engine::shape::make_cube();
-    engine::asset::Mesh sphere = engine::shape::make_sphere(32, 64);
+    engine::asset::Mesh cube = engine::asset::shape::make_cube();
+    engine::asset::Mesh sphere = engine::asset::shape::make_sphere(32, 64);
 
     std::vector<engine::asset::light::Point> point_lights = {
         {
