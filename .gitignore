@@ -66,5 +66,8 @@ vcpkg_installed/
 Testing/
 .cache/
 
-# Language server
+# language server
 .clangd
+
+# other
+notes/*
