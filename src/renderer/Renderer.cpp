@@ -19,37 +19,23 @@
 namespace
 {
 
-void set_mat_attribute(unsigned int base_loc, int dimensions, GLsizei stride, size_t base_offset)
+void set_mat_attribute(
+    unsigned int base_loc, int dimensions, int columns, GLsizei stride, size_t base_offset
+)
 {
-    for (int i = 0; i < dimensions; ++i)
+    for (int i = 0; i <= columns - 1; ++i)
     {
-        unsigned int loc = base_loc + i;
-        glEnableVertexAttribArray(loc);
+        glEnableVertexAttribArray(base_loc + i);
         glVertexAttribPointer(
-            loc,
+            base_loc + i,
             dimensions,
             GL_FLOAT,
             GL_FALSE,
             stride,
             reinterpret_cast<void *>(base_offset + i * dimensions * sizeof(float))
         );
-        glVertexAttribDivisor(loc, 1);
+        glVertexAttribDivisor(base_loc + i, 1);
     }
-}
-
-void set_vec_attribute(unsigned int base_loc, int dimensions, GLsizei stride, size_t base_offset)
-{
-    unsigned int loc = base_loc;
-    glEnableVertexAttribArray(loc);
-    glVertexAttribPointer(
-        loc,
-        dimensions,
-        GL_FLOAT,
-        GL_FALSE,
-        stride,
-        reinterpret_cast<void *>(base_offset)
-    );
-    glVertexAttribDivisor(loc, 1);
 }
 
 void set_light(
@@ -229,23 +215,27 @@ void Renderer::draw_batch(const RenderRequest &req, const FrameContext &context)
     set_mat_attribute(
         vertex_attribute::MODEL_MAT,
         4,
+        4,
         sizeof(InstanceData),
         offsetof(InstanceData, model)
     );
     set_mat_attribute(
         vertex_attribute::NORMAL_MAT,
         3,
+        3,
         sizeof(InstanceData),
         offsetof(InstanceData, normal)
     );
-    set_vec_attribute(
+    set_mat_attribute(
         vertex_attribute::MATERIAL_COLOR,
         4,
+        1,
         sizeof(InstanceData),
         offsetof(InstanceData, color)
     );
-    set_vec_attribute(
+    set_mat_attribute(
         vertex_attribute::MATERIAL_SHININESS,
+        1,
         1,
         sizeof(InstanceData),
         offsetof(InstanceData, shininess)
@@ -336,23 +326,27 @@ void Renderer::draw(float viewport_width, float viewport_height)
     set_mat_attribute(
         vertex_attribute::MODEL_MAT,
         4,
+        4,
         sizeof(InstanceData),
         offsetof(InstanceData, model)
     );
-    set_vec_attribute(
+    set_mat_attribute(
         vertex_attribute::UI_COLOR,
         4,
+        1,
         sizeof(InstanceData),
         offsetof(InstanceData, color)
     );
-    set_vec_attribute(
+    set_mat_attribute(
         vertex_attribute::UI_SIZE,
         2,
+        1,
         sizeof(InstanceData),
         offsetof(InstanceData, size)
     );
-    set_vec_attribute(
+    set_mat_attribute(
         vertex_attribute::UI_RADIUS,
+        1,
         1,
         sizeof(InstanceData),
         offsetof(InstanceData, corner_radius)
