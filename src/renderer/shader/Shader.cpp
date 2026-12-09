@@ -73,63 +73,41 @@ Shader::~Shader() { glDeleteProgram(program_id); }
 
 void Shader::use() const { glUseProgram(program_id); }
 
-void Shader::set(const std::string &name, const glm::mat4 &M) const
+void Shader::set(unsigned int location, const glm::mat4 &M) const
 {
-    auto it = uniforms.find(name);
-    if (it == uniforms.end())
-        return;
-    glProgramUniformMatrix4fv(program_id, it->second, 1, GL_FALSE, glm::value_ptr(M));
+    glProgramUniformMatrix4fv(program_id, location, 1, GL_FALSE, glm::value_ptr(M));
 }
 
-void Shader::set(const std::string &name, int val) const
+void Shader::set(unsigned int location, int val) const
 {
-    auto it = uniforms.find(name);
-    if (it == uniforms.end())
-        return;
-    glProgramUniform1i(program_id, it->second, val);
+    glProgramUniform1i(program_id, location, val);
 }
 
-void Shader::set(const std::string &name, float val) const
+void Shader::set(unsigned int location, float val) const
 {
-    auto it = uniforms.find(name);
-    if (it == uniforms.end())
-        return;
-    glProgramUniform1f(program_id, it->second, val);
+    glProgramUniform1f(program_id, location, val);
 }
 
-void Shader::set(const std::string &name, const glm::vec2 &v) const
+void Shader::set(unsigned int location, const glm::vec2 &v) const
 {
-    auto it = uniforms.find(name);
-    if (it == uniforms.end())
-        return;
-    glProgramUniform2fv(program_id, it->second, 1, glm::value_ptr(v));
+    glProgramUniform2fv(program_id, location, 1, glm::value_ptr(v));
 }
 
-void Shader::set(const std::string &name, const glm::vec3 &v) const
+void Shader::set(unsigned int location, const glm::vec3 &v) const
 {
-    auto it = uniforms.find(name);
-    if (it == uniforms.end())
-        return;
-    glProgramUniform3fv(program_id, it->second, 1, glm::value_ptr(v));
+    glProgramUniform3fv(program_id, location, 1, glm::value_ptr(v));
 }
 
-void Shader::set(const std::string &name, const glm::vec4 &v) const
+void Shader::set(unsigned int location, const glm::vec4 &v) const
 {
-    auto it = uniforms.find(name);
-    if (it == uniforms.end())
-        return;
-    glProgramUniform4fv(program_id, it->second, 1, glm::value_ptr(v));
+    glProgramUniform4fv(program_id, location, 1, glm::value_ptr(v));
 }
 
-void Shader::set(const std::string &name, const std::vector<glm::vec3> &vectors) const
+void Shader::set(unsigned int location, const std::vector<glm::vec3> &vectors) const
 {
-    auto it = uniforms.find(name);
-    if (it == uniforms.end())
-        return;
-
     glProgramUniform3fv(
         program_id,
-        it->second,
+        location,
         vectors.size(),
         reinterpret_cast<const float *>(vectors.data())
     );
