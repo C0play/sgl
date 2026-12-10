@@ -1,10 +1,7 @@
 #include "Shader.hpp"
 #include "exception/Shader.hpp"
 
-#include <fstream>
 #include <glm/gtc/type_ptr.hpp>
-#include <iostream>
-#include <sstream>
 #include <string>
 #include <utility>
 #include <vector>
@@ -32,21 +29,32 @@ void throw_on_fail(std::string msg, GLuint id, bool linking)
     }
 }
 
-Shader::Shader(std::string vertex, std::string fragment)
+Shader::Shader(
+    std::string vertex,
+    std::string fragment,
+    std::vector<shader::Define> vertex_defines,
+    std::vector<shader::Define> fragment_defines
+)
 {
-    std::pmr::vector<std::pair<GLuint, std::string &>> shaders;
+    std::vector<std::tuple<GLuint, std::string, std::string>> shaders;
 
     vertex_id = glCreateShader(GL_VERTEX_SHADER);
     fragment_id = glCreateShader(GL_FRAGMENT_SHADER);
 
-    shaders.push_back({vertex_id, vertex});
-    shaders.push_back({fragment_id, fragment});
+    shaders.push_back({
+        vertex_id,
+        vertex_composer.build(vertex, vertex_defines, 460),
+        vertex,
+    });
+    shaders.push_back({
+        fragment_id,
+        vertex_composer.build(fragment, fragment_defines, 460),
+        fragment,
+    });
 
-    for (auto &[shader_id, path] : shaders)
+    for (auto &[shader_id, source, path] : shaders)
     {
-        std::string source = from_file(path);
         const char *as_array = source.c_str();
-
         glShaderSource(shader_id, 1, &as_array, nullptr);
 
         glCompileShader(shader_id);
@@ -54,7 +62,7 @@ Shader::Shader(std::string vertex, std::string fragment)
     }
 
     program_id = glCreateProgram();
-    for (auto &[shader_id, _] : shaders)
+    for (auto &[shader_id, _, _] : shaders)
     {
         glAttachShader(program_id, shader_id);
     }
@@ -63,7 +71,7 @@ Shader::Shader(std::string vertex, std::string fragment)
 
     cache_active_uniforms();
 
-    for (auto &[shader_id, _] : shaders)
+    for (auto &[shader_id, _, _] : shaders)
     {
         glDeleteShader(shader_id);
     }
@@ -134,22 +142,6 @@ void Shader::cache_active_uniforms()
         if (name.ends_with("[0]"))
             name.resize(name.size() - 3);
         uniforms.emplace(std::move(name), static_cast<unsigned int>(values[1]));
-    }
-}
-
-std::string Shader::from_file(std::string path)
-{
-    try
-    {
-        std::ifstream source(path);
-        std::stringstream buff;
-        buff << source.rdbuf();
-        return buff.str();
-    }
-    catch (std::ifstream::failure e)
-    {
-        std::string msg = "Failed to load shader source from file. ";
-        throw ShaderException(msg.append(e.what()));
     }
 }
 

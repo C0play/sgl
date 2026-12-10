@@ -1,6 +1,3 @@
-#version 460 core
-#extension GL_ARB_explicit_uniform_location : require
-
 in vec2 vLocalPos;
 flat in vec4 vColor;
 flat in vec2 vSize;

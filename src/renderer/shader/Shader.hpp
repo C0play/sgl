@@ -7,12 +7,19 @@
 #include <unordered_map>
 #include <vector>
 
+#include "Composer.hpp"
+
 namespace engine::asset
 {
 class Shader
 {
   public:
-    Shader(std::string vertex, std::string fragment);
+    Shader(
+        std::string vertex,
+        std::string fragment,
+        std::vector<shader::Define> vertex_defines = {},
+        std::vector<shader::Define> fragment_defines = {}
+    );
     ~Shader();
 
     template <typename T> void set(const std::string &name, const T &value) const
@@ -30,9 +37,10 @@ class Shader
     unsigned int vertex_id;
     unsigned int fragment_id;
     std::unordered_map<std::string, unsigned int> uniforms;
+    shader::ShaderComposer vertex_composer;
+    shader::ShaderComposer fragment_composer;
 
     void cache_active_uniforms();
-    std::string from_file(std::string path);
 
     void set(unsigned int location, const glm::mat4 &M) const;
     void set(unsigned int location, int val) const;
