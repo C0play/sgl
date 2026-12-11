@@ -11,15 +11,11 @@
 
 namespace engine::asset
 {
+
 class Shader
 {
   public:
-    Shader(
-        std::string vertex,
-        std::string fragment,
-        std::vector<shader::Define> vertex_defines = {},
-        std::vector<shader::Define> fragment_defines = {}
-    );
+    Shader(const shader::Config &vertex, const shader::Config &fragment);
     ~Shader();
 
     template <typename T> void set(const std::string &name, const T &value) const
@@ -37,8 +33,8 @@ class Shader
     unsigned int vertex_id;
     unsigned int fragment_id;
     std::unordered_map<std::string, unsigned int> uniforms;
-    shader::ShaderComposer vertex_composer;
-    shader::ShaderComposer fragment_composer;
+    shader::Composer vertex_composer;
+    shader::Composer fragment_composer;
 
     void cache_active_uniforms();
 

@@ -12,7 +12,7 @@
 namespace engine::asset
 {
 
-void throw_on_compile(std::string msg, GLuint id, shader::ShaderComposer *composer)
+void throw_on_compile(const std::string &msg, GLuint id, const shader::Composer &composer)
 {
     int success;
     char info[1024];
@@ -29,11 +29,11 @@ void throw_on_compile(std::string msg, GLuint id, shader::ShaderComposer *compos
         while (std::getline(inf_stream, line))
         {
             unsigned int id = std::stoul(line);
-            line.replace(0, 1, composer->get_name(id));
+            line.replace(0, 1, composer.get_name(id));
             parsed_info += line + "\n";
         }
 
-        throw ShaderException(msg.append(parsed_info));
+        throw ShaderException(msg + parsed_info);
     }
 }
 
@@ -49,45 +49,28 @@ void throw_on_link(std::string msg, GLuint id)
     }
 }
 
-Shader::Shader(
-    std::string vertex,
-    std::string fragment,
-    std::vector<shader::Define> vertex_defines,
-    std::vector<shader::Define> fragment_defines
-)
+Shader::Shader(const shader::Config &vertex, const shader::Config &fragment)
 {
-    std::vector<
-        std::tuple<GLuint, shader::ShaderComposer *, std::vector<shader::Define> *, std::string>>
-        shaders;
+    std::vector<std::tuple<GLuint, shader::Composer &, const shader::Config &>> shaders;
 
     vertex_id = glCreateShader(GL_VERTEX_SHADER);
     fragment_id = glCreateShader(GL_FRAGMENT_SHADER);
 
-    shaders.push_back({
-        vertex_id,
-        &vertex_composer,
-        &vertex_defines,
-        vertex,
-    });
-    shaders.push_back({
-        fragment_id,
-        &fragment_composer,
-        &fragment_defines,
-        fragment,
-    });
+    shaders.push_back({vertex_id, vertex_composer, vertex});
+    shaders.push_back({fragment_id, fragment_composer, fragment});
 
-    for (auto &[shader_id, composer, defines, path] : shaders)
+    for (auto &[shader_id, composer, config] : shaders)
     {
-        std::string source = composer->build(path, *defines, 460);
+        std::string source = composer.build(config);
         const char *as_array = source.c_str();
         glShaderSource(shader_id, 1, &as_array, nullptr);
 
         glCompileShader(shader_id);
-        throw_on_compile("Failed to compile shader " + path + ":\n", shader_id, composer);
+        throw_on_compile("Failed to compile shader " + config.path + ":\n", shader_id, composer);
     }
 
     program_id = glCreateProgram();
-    for (auto &[shader_id, _, _, _] : shaders)
+    for (auto &[shader_id, _, _] : shaders)
     {
         glAttachShader(program_id, shader_id);
     }
@@ -96,7 +79,7 @@ Shader::Shader(
 
     cache_active_uniforms();
 
-    for (auto &[shader_id, _, _, _] : shaders)
+    for (auto &[shader_id, _, _] : shaders)
     {
         glDeleteShader(shader_id);
     }

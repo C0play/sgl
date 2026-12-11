@@ -19,10 +19,16 @@ class Define
     std::string value;
 };
 
-class ShaderComposer
+struct Config {
+    std::string path;
+    std::vector<shader::Define> defines = {};
+    unsigned int version = 460;
+};
+
+class Composer
 {
   public:
-    std::string build(const std::string &main, const std::vector<Define> &defines, int version);
+    std::string build(const Config &config);
     std::string get_name(unsigned int id) const;
 
   private:

@@ -79,33 +79,34 @@ namespace engine::shader
 {
 
 Define::Define(const std::string &name, int value) : name(name), value(std::to_string(value)) {}
+
 Define::Define(const std::string &name, float value) : name(name), value(std::to_string(value)) {}
+
 std::string Define::to_string() const { return std::format("#define {} {}\n", name, value); }
 
-std::string
-ShaderComposer::build(const std::string &main, const std::vector<Define> &defines, int version)
+std::string Composer::build(const Config &config)
 {
-    std::string res = std::format("#version {}\n", version);
+    std::string res = std::format("#version {}\n", config.version);
     res += "\n";
 
-    for (const Define &define : defines)
+    for (const Define &define : config.defines)
     {
         res += define.to_string();
     }
-    res += defines.empty() ? "" : "\n";
+    res += config.defines.empty() ? "" : "\n";
 
     std::unordered_set<std::string> included_sources;
 
-    included_sources.insert(main);
-    source_names.push_back(main);
+    included_sources.insert(config.path);
+    source_names.push_back(config.path);
 
-    return res + _build(main, included_sources);
+    return res + _build(config.path, included_sources);
 }
 
-std::string ShaderComposer::get_name(unsigned int id) const { return source_names[id]; }
+std::string Composer::get_name(unsigned int id) const { return source_names[id]; }
 
 std::string
-ShaderComposer::_build(const std::string &path, std::unordered_set<std::string> &included_sources)
+Composer::_build(const std::string &path, std::unordered_set<std::string> &included_sources)
 {
     std::string source = load_file(path);
 
