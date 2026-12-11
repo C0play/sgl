@@ -33,8 +33,6 @@ class Shader
     unsigned int vertex_id;
     unsigned int fragment_id;
     std::unordered_map<std::string, unsigned int> uniforms;
-    shader::Composer vertex_composer;
-    shader::Composer fragment_composer;
 
     void cache_active_uniforms();
 

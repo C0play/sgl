@@ -11,6 +11,7 @@ class Define
   public:
     Define(const std::string &name, int value);
     Define(const std::string &name, float value);
+    Define(const std::string &name);
 
     std::string to_string() const;
 
@@ -34,6 +35,10 @@ class Composer
   private:
     std::vector<std::string> source_names;
 
-    std::string _build(const std::string &path, std::unordered_set<std::string> &included_sources);
+    std::string _build(
+        const std::string &path,
+        std::unordered_set<std::string> &included_sources,
+        std::unordered_set<std::string> &active_sources
+    );
 };
 } // namespace engine::shader

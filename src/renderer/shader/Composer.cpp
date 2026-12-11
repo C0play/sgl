@@ -1,3 +1,4 @@
+#include <filesystem>
 #include <format>
 #include <fstream>
 #include <regex>
@@ -13,9 +14,17 @@ namespace
 
 struct IncludeInfo {
     std::string path;
-    size_t offset;
-    size_t size;
+    unsigned int line_number;
+    size_t byte_offset;
+    size_t byte_size;
 };
+
+std::string make_path(const std::string &filepath, const std::string &includepath)
+{
+    std::filesystem::path parent = std::filesystem::path(filepath).parent_path();
+    std::filesystem::path cwd_relative = parent / includepath;
+    return cwd_relative.lexically_normal();
+}
 
 std::string load_file(const std::string &path)
 {
@@ -29,7 +38,7 @@ std::string load_file(const std::string &path)
         buff << source.rdbuf();
         return buff.str();
     }
-    catch (std::ifstream::failure e)
+    catch (const std::ifstream::failure &e)
     {
         std::string msg = std::format("Failed to load shader source from file {}. ", path);
         throw ShaderException(msg.append(e.what()));
@@ -48,8 +57,10 @@ std::vector<IncludeInfo> parse_includes(const std::string &source)
 
     std::string line;
     size_t offset = 0;
+    unsigned int line_number = 1;
     while (std::getline(file, line))
     {
+        line_number++;
         if (not line.starts_with(include_statement))
         {
             offset += line.size() + 1;
@@ -64,8 +75,9 @@ std::vector<IncludeInfo> parse_includes(const std::string &source)
 
         includes.push_back({
             .path = matches[1].str() + matches[2].str(),
-            .offset = offset,
-            .size = line.size() + 1,
+            .line_number = line_number,
+            .byte_offset = offset,
+            .byte_size = line.size() + 1,
         });
         offset += line.size() + 1;
     }
@@ -79,14 +91,17 @@ namespace engine::shader
 {
 
 Define::Define(const std::string &name, int value) : name(name), value(std::to_string(value)) {}
-
-Define::Define(const std::string &name, float value) : name(name), value(std::to_string(value)) {}
+Define::Define(const std::string &name, float value) : name(name), value(std::format("{}", value))
+{
+}
+Define::Define(const std::string &name) : name(name), value("") {}
 
 std::string Define::to_string() const { return std::format("#define {} {}\n", name, value); }
 
 std::string Composer::build(const Config &config)
 {
-    std::string res = std::format("#version {}\n", config.version);
+    std::string res;
+    res += std::format("#version {}\n", config.version);
     res += "\n";
 
     for (const Define &define : config.defines)
@@ -96,47 +111,66 @@ std::string Composer::build(const Config &config)
     res += config.defines.empty() ? "" : "\n";
 
     std::unordered_set<std::string> included_sources;
+    std::unordered_set<std::string> active_sources;
+    source_names.clear();
 
-    included_sources.insert(config.path);
-    source_names.push_back(config.path);
-
-    return res + _build(config.path, included_sources);
+    return res + _build(config.path, included_sources, active_sources);
 }
 
 std::string Composer::get_name(unsigned int id) const { return source_names[id]; }
 
-std::string
-Composer::_build(const std::string &path, std::unordered_set<std::string> &included_sources)
+std::string Composer::_build(
+    const std::string &path,
+    std::unordered_set<std::string> &included_sources,
+    std::unordered_set<std::string> &active_sources
+)
 {
+    unsigned int current_id = source_names.size();
+    source_names.push_back(path);
+    active_sources.insert(path);
+
+    std::string header = std::format("#line 1 {}\n", current_id);
     std::string source = load_file(path);
 
     std::vector<IncludeInfo> includes = parse_includes(source);
 
-    if (includes.empty())
-    {
-        return source;
-    }
-
-    unsigned int parent_id = source_names.size() - 1;
     size_t replaced_offset = 0;
     for (auto &include_info : includes)
     {
-        std::string include_contents = "";
-        if (not included_sources.contains(include_info.path))
-        {
-            source_names.push_back(include_info.path);
-            included_sources.insert(include_info.path);
+        std::string resolved_path = make_path(path, include_info.path);
 
-            include_contents += std::format("#line 0 {}\n", source_names.size() - 1);
-            include_contents += _build(include_info.path, included_sources);
-            include_contents += std::format("#line {} {}\n", includes.size() + 1, parent_id);
+        if (active_sources.contains(resolved_path))
+        {
+            throw ShaderException(
+                std::format(
+                    "ERROR: in file {} include statement {} creates a cycle\n",
+                    path,
+                    resolved_path
+                )
+            );
         }
 
-        source.replace(include_info.offset + replaced_offset, include_info.size, include_contents);
-        replaced_offset = replaced_offset - include_info.size + include_contents.size();
+        std::string include_contents;
+        if (not included_sources.contains(resolved_path))
+        {
+            include_contents += _build(resolved_path, included_sources, active_sources);
+            if (not include_contents.ends_with('\n'))
+                include_contents += '\n';
+        }
+
+        include_contents += std::format("#line {} {}\n", include_info.line_number, current_id);
+        source.replace(
+            include_info.byte_offset + replaced_offset,
+            include_info.byte_size,
+            include_contents
+        );
+        replaced_offset = replaced_offset - include_info.byte_size + include_contents.size();
     }
 
-    return source;
+    included_sources.insert(path);
+    active_sources.erase(path);
+
+    return header + source;
 }
 
 } // namespace engine::shader

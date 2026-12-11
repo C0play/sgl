@@ -12,24 +12,34 @@
 namespace engine::asset
 {
 
+void format_error_line(std::string &line, const shader::Composer &composer)
+{
+    if (line.empty() or not std::isdigit(static_cast<unsigned char>(line[0])))
+        return;
+
+    unsigned int id = std::stoul(line);
+    line.replace(0, std::to_string(id).length(), composer.get_name(id));
+}
+
 void throw_on_compile(const std::string &msg, GLuint id, const shader::Composer &composer)
 {
     int success;
-    char info[1024];
-
     glGetShaderiv(id, GL_COMPILE_STATUS, &success);
 
     if (not success)
     {
-        glGetShaderInfoLog(id, 512, NULL, info);
+        GLint len = 0;
+        glGetShaderiv(id, GL_INFO_LOG_LENGTH, &len);
+        std::vector<char> info(std::max(len, 1), '\0');
 
-        std::istringstream inf_stream(info);
+        glGetShaderInfoLog(id, len, NULL, info.data());
+
+        std::istringstream inf_stream(info.data());
         std::string line;
         std::string parsed_info = "";
         while (std::getline(inf_stream, line))
         {
-            unsigned int id = std::stoul(line);
-            line.replace(0, 1, composer.get_name(id));
+            format_error_line(line, composer);
             parsed_info += line + "\n";
         }
 
@@ -40,12 +50,16 @@ void throw_on_compile(const std::string &msg, GLuint id, const shader::Composer 
 void throw_on_link(std::string msg, GLuint id)
 {
     int success;
-    char info[1024];
     glGetProgramiv(id, GL_LINK_STATUS, &success);
+
     if (not success)
     {
-        glGetProgramInfoLog(id, 512, NULL, info);
-        throw ShaderException(msg.append(info));
+        GLint len = 0;
+        glGetProgramiv(id, GL_INFO_LOG_LENGTH, &len);
+        std::vector<char> info(std::max(len, 1), '\0');
+
+        glGetProgramInfoLog(id, len, NULL, info.data());
+        throw ShaderException(msg + info.data());
     }
 }
 
@@ -55,6 +69,9 @@ Shader::Shader(const shader::Config &vertex, const shader::Config &fragment)
 
     vertex_id = glCreateShader(GL_VERTEX_SHADER);
     fragment_id = glCreateShader(GL_FRAGMENT_SHADER);
+
+    shader::Composer vertex_composer;
+    shader::Composer fragment_composer;
 
     shaders.push_back({vertex_id, vertex_composer, vertex});
     shaders.push_back({fragment_id, fragment_composer, fragment});

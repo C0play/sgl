@@ -1,4 +1,4 @@
-#include "example/shaders/light.glsl"
+#include "light.glsl"
 
 struct PointLight
 {
