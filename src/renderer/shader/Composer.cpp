@@ -128,7 +128,7 @@ ShaderComposer::_build(const std::string &path, std::unordered_set<std::string> 
 
             include_contents += std::format("#line 0 {}\n", source_names.size() - 1);
             include_contents += _build(include_info.path, included_sources);
-            include_contents += std::format("#line 0 {}\n", parent_id);
+            include_contents += std::format("#line {} {}\n", includes.size() + 1, parent_id);
         }
 
         source.replace(include_info.offset + replaced_offset, include_info.size, include_contents);
