@@ -1,6 +1,7 @@
 #include "Composer.hpp"
 #include <format>
 #include <fstream>
+#include <regex>
 #include <sstream>
 #include <stdexcept>
 #include <string>
@@ -40,6 +41,9 @@ std::vector<IncludeInfo> parse_includes(const std::string &source)
     std::istringstream file(source);
 
     const std::string include_statement = "#include ";
+    std::regex include_pattern{
+        R"re(^#include\s+(?:"([a-zA-Z0-9._/-]+)"|<([a-zA-Z0-9._/-]+)>)\s*$)re"
+    };
 
     std::string line;
     size_t offset = 0;
@@ -51,22 +55,16 @@ std::vector<IncludeInfo> parse_includes(const std::string &source)
             continue;
         }
 
-        if (not(line[(include_statement.size())] == '"' and line[line.size() - 1] == '"') and
-            not(line[include_statement.size()] == '<' and line[line.size() - 1] == '>'))
+        std::smatch matches;
+        if (not std::regex_search(line, matches, include_pattern))
         {
             throw std::invalid_argument(
-                std::format(
-                    "Include statement paths have to be enclosed in <> or \"\" characters ('{}')",
-                    line
-                )
+                std::format("Include statement syntax is invalid: {}", line)
             );
         }
 
         includes.push_back({
-            .path = line.substr(
-                include_statement.size() + 1,
-                line.size() - include_statement.size() - 2
-            ),
+            .path = matches[1].str().empty() ? matches[2].str() : matches[1].str(),
             .offset = offset,
             .size = line.size() + 1,
         });

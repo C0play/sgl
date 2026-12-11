@@ -32,7 +32,6 @@ void throw_on_compile(std::string msg, GLuint id, shader::ShaderComposer *compos
             unsigned int id = std::stoul(line);
             line.replace(0, 1, composer->get_name(id));
             parsed_info += line + "\n";
-            std::print("DEBUG: replacing id {} with {}\n", id, composer->get_name(id));
         }
 
         throw ShaderException(msg.append(parsed_info));
