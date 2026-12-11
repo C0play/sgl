@@ -1,6 +1,6 @@
-#include "dirlight.glsl"
-#include "pointlight.glsl"
-#include "spotlight.glsl"
+#include "lights/dirlight.glsl"
+#include "lights/pointlight.glsl"
+#include "lights/spotlight.glsl"
 
 in vec3 vPos;
 in vec3 vNormal;
