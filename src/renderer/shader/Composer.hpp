@@ -23,6 +23,7 @@ class ShaderComposer
 {
   public:
     std::string build(const std::string &main, const std::vector<Define> &defines, int version);
+    std::string get_name(unsigned int id) const;
 
   private:
     std::vector<std::string> source_names;

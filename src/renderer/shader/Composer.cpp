@@ -9,6 +9,12 @@
 namespace
 {
 
+struct IncludeInfo {
+    std::string path;
+    size_t offset;
+    size_t size;
+};
+
 std::string load_file(const std::string &path)
 {
     try
@@ -28,17 +34,20 @@ std::string load_file(const std::string &path)
     }
 }
 
-std::vector<std::string> parse_includes(const std::string &source)
+std::vector<IncludeInfo> parse_includes(const std::string &source)
 {
-    std::vector<std::string> includes;
+    std::vector<IncludeInfo> includes;
     std::istringstream file(source);
 
-    std::string include_statement = "#include ";
+    const std::string include_statement = "#include ";
+
     std::string line;
+    size_t offset = 0;
     while (std::getline(file, line))
     {
         if (not line.starts_with(include_statement))
         {
+            offset += line.size() + 1;
             continue;
         }
 
@@ -52,33 +61,19 @@ std::vector<std::string> parse_includes(const std::string &source)
                 )
             );
         }
-        includes.push_back(
-            line.substr(include_statement.size() + 1, line.size() - include_statement.size() - 2)
-        );
+
+        includes.push_back({
+            .path = line.substr(
+                include_statement.size() + 1,
+                line.size() - include_statement.size() - 2
+            ),
+            .offset = offset,
+            .size = line.size() + 1,
+        });
+        offset += line.size() + 1;
     }
 
     return includes;
-}
-
-void replace_include(
-    std::string &source_file, const std::string &include_path, const std::string &include_file
-)
-{
-    std::istringstream source_stream(source_file);
-    std::string line;
-
-    size_t offset = 0;
-    while (std::getline(source_stream, line))
-    {
-        if (not line.contains(include_path))
-        {
-            offset += line.size() + 1;
-            continue;
-        }
-
-        source_file.replace(offset, line.size() + 1, include_file);
-        return;
-    }
 }
 
 } // namespace
@@ -103,38 +98,45 @@ ShaderComposer::build(const std::string &main, const std::vector<Define> &define
     res += defines.empty() ? "" : "\n";
 
     std::unordered_set<std::string> included_sources;
+    included_sources.insert(main);
+    source_names.push_back(main);
     res += _build(main, included_sources);
 
     return res;
 }
+
+std::string ShaderComposer::get_name(unsigned int id) const { return source_names[id]; }
 
 std::string
 ShaderComposer::_build(const std::string &path, std::unordered_set<std::string> &included_sources)
 {
     std::string source = load_file(path);
 
-    std::vector<std::string> included_filepaths = parse_includes(source);
+    std::vector<IncludeInfo> includes = parse_includes(source);
 
-    if (included_filepaths.empty())
+    if (includes.empty())
     {
         return source;
     }
 
-    for (auto &include_path : included_filepaths)
+    unsigned int parent_id = source_names.size() - 1;
+
+    for (auto &include_info : includes)
     {
-        if (included_sources.contains(include_path))
+        if (included_sources.contains(include_info.path))
         {
-            replace_include(source, include_path, "");
+            source.replace(include_info.offset, include_info.size, "");
             continue;
         }
 
-        source_names.push_back(include_path);
-        included_sources.insert(include_path);
+        source_names.push_back(include_info.path);
+        included_sources.insert(include_info.path);
 
         std::string include_contents = std::format("#line 0 {}\n", source_names.size() - 1);
-        include_contents += _build(include_path, included_sources);
+        include_contents += _build(include_info.path, included_sources);
+        include_contents += std::format("#line 0 {}\n", parent_id);
 
-        replace_include(source, include_path, include_contents);
+        source.replace(include_info.offset, include_info.size, include_contents);
     }
 
     return source;

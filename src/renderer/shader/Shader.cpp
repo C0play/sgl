@@ -1,7 +1,11 @@
 #include "Shader.hpp"
 #include "exception/Shader.hpp"
+#include "renderer/shader/Composer.hpp"
 
+#include <cstdlib>
 #include <glm/gtc/type_ptr.hpp>
+#include <print>
+#include <sstream>
 #include <string>
 #include <utility>
 #include <vector>
@@ -9,22 +13,40 @@
 namespace engine::asset
 {
 
-void throw_on_fail(std::string msg, GLuint id, bool linking)
+void throw_on_compile(std::string msg, GLuint id, shader::ShaderComposer *composer)
 {
     int success;
     char info[1024];
 
-    if (linking)
-        glGetProgramiv(id, GL_LINK_STATUS, &success);
-    else
-        glGetShaderiv(id, GL_COMPILE_STATUS, &success);
+    glGetShaderiv(id, GL_COMPILE_STATUS, &success);
 
     if (not success)
     {
-        if (linking)
-            glGetProgramInfoLog(id, 512, NULL, info);
-        else
-            glGetShaderInfoLog(id, 512, NULL, info);
+        glGetShaderInfoLog(id, 512, NULL, info);
+
+        std::istringstream inf_stream(info);
+        std::string line;
+        std::string parsed_info = "";
+        while (std::getline(inf_stream, line))
+        {
+            unsigned int id = std::stoul(line);
+            line.replace(0, 1, composer->get_name(id));
+            parsed_info += line + "\n";
+            std::print("DEBUG: replacing id {} with {}\n", id, composer->get_name(id));
+        }
+
+        throw ShaderException(msg.append(parsed_info));
+    }
+}
+
+void throw_on_link(std::string msg, GLuint id)
+{
+    int success;
+    char info[1024];
+    glGetProgramiv(id, GL_LINK_STATUS, &success);
+    if (not success)
+    {
+        glGetProgramInfoLog(id, 512, NULL, info);
         throw ShaderException(msg.append(info));
     }
 }
@@ -36,42 +58,47 @@ Shader::Shader(
     std::vector<shader::Define> fragment_defines
 )
 {
-    std::vector<std::tuple<GLuint, std::string, std::string>> shaders;
+    std::vector<
+        std::tuple<GLuint, shader::ShaderComposer *, std::vector<shader::Define> *, std::string>>
+        shaders;
 
     vertex_id = glCreateShader(GL_VERTEX_SHADER);
     fragment_id = glCreateShader(GL_FRAGMENT_SHADER);
 
     shaders.push_back({
         vertex_id,
-        vertex_composer.build(vertex, vertex_defines, 460),
+        &vertex_composer,
+        &vertex_defines,
         vertex,
     });
     shaders.push_back({
         fragment_id,
-        vertex_composer.build(fragment, fragment_defines, 460),
+        &fragment_composer,
+        &fragment_defines,
         fragment,
     });
 
-    for (auto &[shader_id, source, path] : shaders)
+    for (auto &[shader_id, composer, defines, path] : shaders)
     {
+        std::string source = composer->build(path, *defines, 460);
         const char *as_array = source.c_str();
         glShaderSource(shader_id, 1, &as_array, nullptr);
 
         glCompileShader(shader_id);
-        throw_on_fail("Failed to compile shader " + path + ". ", shader_id, false);
+        throw_on_compile("Failed to compile shader " + path + ":\n", shader_id, composer);
     }
 
     program_id = glCreateProgram();
-    for (auto &[shader_id, _, _] : shaders)
+    for (auto &[shader_id, _, _, _] : shaders)
     {
         glAttachShader(program_id, shader_id);
     }
     glLinkProgram(program_id);
-    throw_on_fail("Failed to link program. ", program_id, true);
+    throw_on_link("Failed to link program:\n", program_id);
 
     cache_active_uniforms();
 
-    for (auto &[shader_id, _, _] : shaders)
+    for (auto &[shader_id, _, _, _] : shaders)
     {
         glDeleteShader(shader_id);
     }
