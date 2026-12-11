@@ -2,7 +2,7 @@ CC := gcc
 CXX := g++
 CPPFLAGS := -Isrc -Ilibs -DGLFW_INCLUDE_NONE -MMD -MP
 CFLAGS :=
-CXXFLAGS := -std=c++23 -std=c++2c
+CXXFLAGS := -std=c++23
 LDLIBS := -lGL -lglfw
 
 RUN_GOAL := $(word 2,$(MAKECMDGOALS))

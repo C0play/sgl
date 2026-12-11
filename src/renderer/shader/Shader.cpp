@@ -87,7 +87,7 @@ Shader::Shader(const shader::Config &vertex, const shader::Config &fragment)
     }
 
     program_id = glCreateProgram();
-    for (auto &[shader_id, _, _] : shaders)
+    for (auto &[shader_id, composer, config] : shaders)
     {
         glAttachShader(program_id, shader_id);
     }
@@ -96,7 +96,7 @@ Shader::Shader(const shader::Config &vertex, const shader::Config &fragment)
 
     cache_active_uniforms();
 
-    for (auto &[shader_id, _, _] : shaders)
+    for (auto &[shader_id, composer, config] : shaders)
     {
         glDeleteShader(shader_id);
     }
