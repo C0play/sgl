@@ -47,13 +47,16 @@ int main()
     engine::renderer::Renderer renderer;
 
     engine::asset::Shader default_shader(
-        "example/default.vert",
-        "example/default.frag",
+        "example/shaders/default.vert",
+        "example/shaders/default.frag",
         {},
         {engine::shader::Define("MAX_LIGHTS", 16)}
     );
-    engine::asset::Shader light_shader("example/default.vert", "example/light.frag");
-    engine::asset::Shader ui_shader("example/ui.vert", "example/ui.frag");
+    engine::asset::Shader light_shader(
+        "example/shaders/default.vert",
+        "example/shaders/light.frag"
+    );
+    engine::asset::Shader ui_shader("example/shaders/ui.vert", "example/shaders/ui.frag");
 
     engine::renderer::ui::Renderer ui_renderer(ui_shader);
 
