@@ -50,9 +50,9 @@ std::vector<IncludeInfo> parse_includes(const std::string &source)
     std::vector<IncludeInfo> includes;
     std::istringstream file(source);
 
-    const std::string include_statement = "#include ";
-    std::regex include_pattern{
-        R"re(^#include\s+(?:"([a-zA-Z0-9._/-]+)"|<([a-zA-Z0-9._/-]+)>)\s*$)re"
+    static const std::regex include_prefix{R"re(^\s*#include)re"};
+    static const std::regex include_syntax{
+        R"re(^\s*#include\s+(?:"([a-zA-Z0-9._/-]+)"|<([a-zA-Z0-9._/-]+)>)\s*$)re"
     };
 
     std::string line;
@@ -61,14 +61,15 @@ std::vector<IncludeInfo> parse_includes(const std::string &source)
     while (std::getline(file, line))
     {
         line_number++;
-        if (not line.starts_with(include_statement))
+
+        if (not std::regex_search(line, include_prefix))
         {
             offset += line.size() + 1;
             continue;
         }
 
         std::smatch matches;
-        if (not std::regex_search(line, matches, include_pattern))
+        if (not std::regex_match(line, matches, include_syntax))
         {
             throw ShaderException(std::format("Include statement syntax is invalid: {}", line));
         }
@@ -114,7 +115,8 @@ std::string Composer::build(const Config &config)
     std::unordered_set<std::string> active_sources;
     source_names.clear();
 
-    return res + _build(config.path, included_sources, active_sources);
+    std::string path = std::filesystem::path(config.path).lexically_normal().string();
+    return res + _build(path, included_sources, active_sources);
 }
 
 std::string Composer::get_name(unsigned int id) const { return source_names[id]; }

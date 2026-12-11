@@ -16,6 +16,9 @@ class Shader
 {
   public:
     Shader(const shader::Config &vertex, const shader::Config &fragment);
+    Shader(Shader &&);
+    Shader &operator=(Shader &&);
+
     Shader(const Shader &) = delete;
     Shader &operator=(const Shader &) = delete;
 
