@@ -1,11 +1,12 @@
-#include "Composer.hpp"
 #include <format>
 #include <fstream>
 #include <regex>
 #include <sstream>
-#include <stdexcept>
 #include <string>
 #include <vector>
+
+#include "Composer.hpp"
+#include "exception/Shader.hpp"
 
 namespace
 {
@@ -31,7 +32,7 @@ std::string load_file(const std::string &path)
     catch (std::ifstream::failure e)
     {
         std::string msg = std::format("Failed to load shader source from file {}. ", path);
-        throw std::runtime_error(msg.append(e.what()));
+        throw ShaderException(msg.append(e.what()));
     }
 }
 
@@ -58,13 +59,11 @@ std::vector<IncludeInfo> parse_includes(const std::string &source)
         std::smatch matches;
         if (not std::regex_search(line, matches, include_pattern))
         {
-            throw std::invalid_argument(
-                std::format("Include statement syntax is invalid: {}", line)
-            );
+            throw ShaderException(std::format("Include statement syntax is invalid: {}", line));
         }
 
         includes.push_back({
-            .path = matches[1].str().empty() ? matches[2].str() : matches[1].str(),
+            .path = matches[1].str() + matches[2].str(),
             .offset = offset,
             .size = line.size() + 1,
         });
@@ -96,11 +95,11 @@ ShaderComposer::build(const std::string &main, const std::vector<Define> &define
     res += defines.empty() ? "" : "\n";
 
     std::unordered_set<std::string> included_sources;
+
     included_sources.insert(main);
     source_names.push_back(main);
-    res += _build(main, included_sources);
 
-    return res;
+    return res + _build(main, included_sources);
 }
 
 std::string ShaderComposer::get_name(unsigned int id) const { return source_names[id]; }
@@ -118,23 +117,22 @@ ShaderComposer::_build(const std::string &path, std::unordered_set<std::string> 
     }
 
     unsigned int parent_id = source_names.size() - 1;
-
+    size_t replaced_offset = 0;
     for (auto &include_info : includes)
     {
-        if (included_sources.contains(include_info.path))
+        std::string include_contents = "";
+        if (not included_sources.contains(include_info.path))
         {
-            source.replace(include_info.offset, include_info.size, "");
-            continue;
+            source_names.push_back(include_info.path);
+            included_sources.insert(include_info.path);
+
+            include_contents += std::format("#line 0 {}\n", source_names.size() - 1);
+            include_contents += _build(include_info.path, included_sources);
+            include_contents += std::format("#line 0 {}\n", parent_id);
         }
 
-        source_names.push_back(include_info.path);
-        included_sources.insert(include_info.path);
-
-        std::string include_contents = std::format("#line 0 {}\n", source_names.size() - 1);
-        include_contents += _build(include_info.path, included_sources);
-        include_contents += std::format("#line 0 {}\n", parent_id);
-
-        source.replace(include_info.offset, include_info.size, include_contents);
+        source.replace(include_info.offset + replaced_offset, include_info.size, include_contents);
+        replaced_offset = replaced_offset - include_info.size + include_contents.size();
     }
 
     return source;
