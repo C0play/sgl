@@ -110,8 +110,12 @@ example_sources=("$sgl_dir"/example/*.cpp "$sgl_dir"/example/*.hpp)
 if [[ ${#example_sources[@]} -gt 0 ]]; then
     cp "${example_sources[@]}" "$dest/src/"
     for file in "$dest"/src/*.cpp "$dest"/src/*.hpp; do
-        sed -i 's|"example/|"shaders/|g' "$file"
+        sed -i 's|"example/shaders/|"shaders/|g; s|"example/|"shaders/|g' "$file"
     done
+fi
+
+if [[ -d "$sgl_dir/example/shaders" ]]; then
+    cp -r "$sgl_dir/example/shaders/." "$dest/shaders/"
 fi
 
 example_shaders=(
@@ -157,6 +161,7 @@ OBJS := $(APP_SRCS_CPP:%.cpp=build/%.o) \
 DEPS := $(OBJS:.o=.d)
 
 $(TARGET): $(OBJS)
+	@mkdir -p $(dir $@)
 	$(CXX) $^ -o $@ $(LDLIBS)
 
 build/%.o: %.cpp
