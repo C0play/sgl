@@ -16,6 +16,9 @@ class Shader
 {
   public:
     Shader(const shader::Config &vertex, const shader::Config &fragment);
+    Shader(const Shader &) = delete;
+    Shader &operator=(const Shader &) = delete;
+
     ~Shader();
 
     template <typename T> void set(const std::string &name, const T &value) const
@@ -30,8 +33,6 @@ class Shader
 
   private:
     unsigned int program_id;
-    unsigned int vertex_id;
-    unsigned int fragment_id;
     std::unordered_map<std::string, unsigned int> uniforms;
 
     void cache_active_uniforms();

@@ -67,14 +67,11 @@ Shader::Shader(const shader::Config &vertex, const shader::Config &fragment)
 {
     std::vector<std::tuple<GLuint, shader::Composer &, const shader::Config &>> shaders;
 
-    vertex_id = glCreateShader(GL_VERTEX_SHADER);
-    fragment_id = glCreateShader(GL_FRAGMENT_SHADER);
-
     shader::Composer vertex_composer;
     shader::Composer fragment_composer;
 
-    shaders.push_back({vertex_id, vertex_composer, vertex});
-    shaders.push_back({fragment_id, fragment_composer, fragment});
+    shaders.push_back({glCreateShader(GL_VERTEX_SHADER), vertex_composer, vertex});
+    shaders.push_back({glCreateShader(GL_FRAGMENT_SHADER), fragment_composer, fragment});
 
     for (auto &[shader_id, composer, config] : shaders)
     {
